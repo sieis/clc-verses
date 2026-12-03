@@ -696,6 +696,26 @@
     );
   }
 
+  /* The header pill shows and hides the progress card. Open/closed is remembered. */
+  const DRAWER_KEY = 'clc-progress-open';
+  function setDrawer(open) {
+    const drawer = document.querySelector('.progress-drawer');
+    const pill = document.querySelector('button[data-progress-pill]');
+    if (!drawer || !pill) return;
+    drawer.classList.toggle('is-open', open);
+    drawer.inert = !open;
+    pill.setAttribute('aria-expanded', String(open));
+    try { localStorage.setItem(DRAWER_KEY, open ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
+  function initDrawer() {
+    const pill = document.querySelector('button[data-progress-pill]');
+    if (!pill) return;
+    let open = false;
+    try { open = localStorage.getItem(DRAWER_KEY) === '1'; } catch (e) { /* ignore */ }
+    setDrawer(open);
+    pill.addEventListener('click', () => setDrawer(pill.getAttribute('aria-expanded') !== 'true'));
+  }
+
   function syncProgress() {
     syncModuleCards();
     syncVerseCards();
@@ -718,6 +738,7 @@
     } catch (e) { /* ignore */ }
     renderGrid();
     renderProgressCard();
+    initDrawer();
     initTranslationToggle();
     bindDisplayButtons();
     setDisplay(state.display);

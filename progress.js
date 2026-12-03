@@ -96,7 +96,10 @@
           '<svg class="pill-ring" viewBox="0 0 24 24" aria-hidden="true">' +
           `<circle cx="12" cy="12" r="${RING_R}" class="pill-ring-track"/>` +
           `<circle cx="12" cy="12" r="${RING_R}" class="pill-ring-fill" stroke-dasharray="${RING_C}"/>` +
-          '</svg><span class="pill-level"></span><span class="pill-count"></span>';
+          '</svg><span class="pill-level"></span><span class="pill-count"></span>' +
+          (pill.tagName === 'BUTTON'
+            ? '<svg class="pill-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+            : '');
       }
       pill.querySelector('.pill-ring-fill')
         .setAttribute('stroke-dashoffset', String(RING_C * (1 - s.done / s.total)));

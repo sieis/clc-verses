@@ -652,8 +652,40 @@ a.progress-pill:hover { border-color: var(--primary); }
 .pill-ring-fill { stroke: var(--clay); stroke-linecap: round; transition: stroke-dashoffset 0.5s var(--ease-out); }
 .pill-count { color: var(--muted); font-weight: 500; }
 
+/* Progress drawer: opened from the header pill */
+.progress-drawer {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  transition: grid-template-rows 0.36s var(--ease-out);
+}
+.progress-drawer.is-open { grid-template-rows: minmax(0, 1fr); }
+.progress-drawer-inner {
+  min-height: 0;
+  overflow: hidden;
+  /* room for the card's shadow inside the clip */
+  margin: -6px;
+  padding: 6px;
+}
+.progress-drawer .progress-card {
+  margin-bottom: var(--sp-md);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.25s var(--ease-out), transform 0.36s var(--ease-out);
+}
+.progress-drawer.is-open .progress-card { opacity: 1; transform: none; }
+
+button.progress-pill { cursor: pointer; transition: border-color 0.15s var(--ease-out); }
+button.progress-pill:hover,
+button.progress-pill[aria-expanded="true"] { border-color: var(--primary); }
+.pill-chevron {
+  width: 14px; height: 14px;
+  margin-left: -2px;
+  fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.25s var(--ease-out);
+}
+.progress-pill[aria-expanded="true"] .pill-chevron { transform: rotate(180deg); }
+
 .progress-card {
-  margin-top: var(--sp-md);
   padding: var(--sp-sm);
   background: var(--surface);
   border: 1px solid var(--hairline);
