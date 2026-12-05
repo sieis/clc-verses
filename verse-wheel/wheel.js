@@ -14,6 +14,7 @@
   const DEFAULT_MS = 3000;
   const HINT_WORDS = 5;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = window.clcProgress;
 
   /* ===== DATA ===== */
   const verses = [];
@@ -21,6 +22,7 @@
     mod.verses.forEach((v, i) => {
       verses.push({
         id: `${mod.id}.${i}`,
+        vid: v.id,             // stable verse id, used for memorized progress
         ref: v.ref,
         text: v.text,
         moduleId: mod.id,
@@ -123,6 +125,7 @@
   const dlg = $('.result');
   const revealBtns = dlg.querySelectorAll('[data-reveal]');
   const hintEl = $('.hint', dlg);
+  const memToggle = $('.mem-toggle', dlg);
   let shown = null;                    // verse currently in the result card
 
   /* ===== WHEEL DRAWING =====
@@ -386,6 +389,7 @@
     $('.result-count', dlg).textContent =
       times === 1 ? 'First time this session.' : `Selected ${times} times this session.`;
     shown = v;
+    progress.syncToggle(memToggle, v.vid);
     setReveal(null);
 
     dlg.showModal();
@@ -407,6 +411,7 @@
     else setTimeout(done, 240);
   }
 
+  memToggle.addEventListener('click', () => { if (shown) progress.toggle(shown.vid); });
   revealBtns.forEach((btn) => btn.addEventListener('click', () => {
     const active = btn.getAttribute('aria-expanded') === 'true';
     setReveal(active ? null : btn.dataset.reveal);
@@ -427,9 +432,10 @@
       li.dataset.id = v.id;
       li.style.setProperty('--accent', v.color);
       li.title = `Module ${v.moduleId}: ${v.moduleName}`;
-      li.innerHTML = '<span class="chip-ref"></span><span class="chip-count"></span>' +
-        '<button type="button" class="chip-remove"></button>';
-      li.firstChild.textContent = v.ref;
+      li.innerHTML = '<span class="chip-ref"><span class="chip-mem" aria-hidden="true">' +
+        progress.CHECK_SVG + '</span><span class="chip-ref-text"></span></span>' +
+        '<span class="chip-count"></span><button type="button" class="chip-remove"></button>';
+      li.querySelector('.chip-ref-text').textContent = v.ref;
       chipGrid.appendChild(li);
     });
   }
@@ -446,7 +452,9 @@
       rm.textContent = off ? '+' : '×';
       rm.setAttribute('aria-label', `${off ? 'Add' : 'Remove'} ${v.ref} ${off ? 'to' : 'from'} the wheel`);
       rm.title = off ? 'Add back to the wheel' : 'Remove from the wheel';
-      li.setAttribute('aria-label', `${v.ref}: selected ${n} ${n === 1 ? 'time' : 'times'}${off ? ', removed from wheel' : ''}`);
+      const mem = progress.has(v.vid);
+      li.classList.toggle('is-mem', mem);
+      li.setAttribute('aria-label', `${v.ref}: selected ${n} ${n === 1 ? 'time' : 'times'}${mem ? ', memorized' : ''}${off ? ', removed from wheel' : ''}`);
       li.classList.remove('is-new');
       if (flash === li.dataset.id) {
         void li.offsetWidth;
@@ -483,6 +491,12 @@
     });
     sectionNote.textContent = `${N} of ${TOTAL} verses on the wheel.`;
     $('.restore-btn').disabled = state.spinning || state.excluded.size === 0;
+    const memIds = verses.filter((v) => progress.has(v.vid)).map((v) => v.id);
+    const sameAs = (ids) => ids.length === N && ids.every((id) => !state.excluded.has(id));
+    const todoIds = verses.filter((v) => !progress.has(v.vid)).map((v) => v.id);
+    $('[data-set="memorized"]').disabled = state.spinning || memIds.length === 0 || sameAs(memIds);
+    $('[data-set="todo"]').disabled = state.spinning || todoIds.length === 0 ||
+      memIds.length === 0 || sameAs(todoIds);
     const lock = state.spinning;
     sectionList.querySelectorAll('button').forEach((b) => { b.disabled = lock; });
     chipGrid.querySelectorAll('.chip-remove').forEach((b) => { b.disabled = lock; });
@@ -536,6 +550,26 @@
     setOnWheel([id], state.excluded.has(id));
   });
   $('.restore-btn').addEventListener('click', () => setOnWheel([...state.excluded], true));
+
+  /* Quick sets: put only memorized (or only not-yet-memorized) verses on the wheel. */
+  document.querySelectorAll('.set-btn').forEach((btn) => btn.addEventListener('click', () => {
+    if (state.spinning) return;
+    const want = btn.dataset.set === 'memorized';
+    const keep = verses.filter((v) => progress.has(v.vid) === want).map((v) => v.id);
+    if (!keep.length) return;
+    const keepSet = new Set(keep);
+    state.excluded = new Set(verses.filter((v) => !keepSet.has(v.id)).map((v) => v.id));
+    saveExcluded();
+    applyWheelSet();
+    drawWheel();
+    render();
+    live.textContent = `${N} verses on the wheel.`;
+  }));
+
+  progress.subscribe(() => {
+    render();
+    if (dlg.open && shown) progress.syncToggle(memToggle, shown.vid);
+  });
 
   /* Reset takes two clicks so a stray tap can't wipe a session. */
   let armTimer = null;

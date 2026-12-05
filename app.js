@@ -5,6 +5,7 @@
     return;
   }
 
+  const progress = window.clcProgress;
   const VT_SOURCE_CLASS = 'is-vt-source';
   const VT_SUPPORTED = typeof document.startViewTransition === 'function';
 
@@ -100,13 +101,29 @@
         style: { '--accent': mod.color },
         onclick: () => openModule(mod.id)
       }, [
-        el('div', { class: 'card-top' }),
+        el('div', { class: 'card-top' }, [
+          el('span', { class: 'card-progress', 'aria-hidden': 'true' })
+        ]),
         el('div', { class: 'card-bottom' }, [
           el('div', { class: 'module-num' }, `Module ${String(mod.id).padStart(2, '0')}`),
           el('div', { class: 'module-name' }, mod.name)
         ])
       ]);
       grid.appendChild(card);
+    });
+    syncModuleCards();
+  }
+
+  function syncModuleCards() {
+    const s = progress.stats();
+    document.querySelectorAll('.module-card').forEach((card) => {
+      const m = s.modules.find((x) => String(x.id) === card.dataset.module);
+      const badge = card.querySelector('.card-progress');
+      card.classList.toggle('is-complete', m.complete);
+      badge.innerHTML = m.complete ? progress.CHECK_SVG : '';
+      badge.append(m.complete ? 'Done' : `${m.done}/${m.total}`);
+      card.setAttribute('aria-label',
+        `Module ${m.id}: ${m.name}. ${m.done} of ${m.total} verses memorized.`);
     });
   }
 
@@ -158,7 +175,11 @@
       el('div', { class: 'panel-header' }, [
         el('div', { class: 'panel-eyebrow' },
           `Module ${String(mod.id).padStart(2, '0')}`),
-        el('h2', { class: 'panel-title' }, mod.name)
+        el('h2', { class: 'panel-title' }, mod.name),
+        el('div', { class: 'panel-progress' }, [
+          el('div', { class: 'panel-progress-dots', 'aria-hidden': 'true' }),
+          el('span', { class: 'panel-progress-text' })
+        ])
       ]),
       el('div', { class: 'verse-grid' },
         mod.verses.map((v, i) => renderVerseCard(v, { seq: panelSeq(mod), index: i, accent: mod.color }))
@@ -166,6 +187,7 @@
     ]);
 
     container.appendChild(panel);
+    syncPanelProgress();
     bindTranslationButtons(panel);
     bindDisplayButtons(panel);
     setTranslation(state.translation);
@@ -230,7 +252,10 @@
       ])
     ]);
 
-    card.append(head, text);
+    card.dataset.vid = verse.id;
+    const headRow = el('div', { class: 'verse-headrow' }, [head, progress.checkButton(verse.id)]);
+    card.classList.toggle('is-memorized', progress.has(verse.id));
+    card.append(headRow, text);
     head.addEventListener('click', () => {
       if (state.display === 'popup') openPopup(opts.seq, opts.index, head);
       else toggleVerse(card);
@@ -490,6 +515,7 @@
     dlg.querySelector('.pop-pos').textContent = `${pop.i + 1} of ${pop.seq.length}`;
     dlg.querySelector('[data-step="-1"]').disabled = pop.i === 0;
     dlg.querySelector('[data-step="1"]').disabled = pop.i === pop.seq.length - 1;
+    progress.syncToggle(memToggle, verse.id);
     fillPopupText();
   }
 
@@ -539,6 +565,10 @@
     if (e.key === 'ArrowLeft') stepPopup(-1);
     else if (e.key === 'ArrowRight') stepPopup(1);
   });
+  const memToggle = dlg.querySelector('.mem-toggle');
+  memToggle.addEventListener('click', () => {
+    if (memToggle.dataset.memId) progress.toggle(memToggle.dataset.memId);
+  });
   dlg.querySelectorAll('.hint-btn').forEach(btn => btn.addEventListener('click',
     () => setReveal(state.reveal === btn.dataset.reveal ? 'none' : btn.dataset.reveal)));
 
@@ -573,6 +603,128 @@
     setTranslation(state.translation);
   }
 
+  /* ===== PROGRESS ===== */
+  function syncPanelProgress() {
+    const panel = document.querySelector('.panel');
+    if (!panel || state.activeModule == null) return;
+    const m = progress.stats().modules.find((x) => x.id === state.activeModule);
+    const mod = data.modules.find((x) => x.id === state.activeModule);
+    const dots = panel.querySelector('.panel-progress-dots');
+    dots.innerHTML = '';
+    mod.verses.forEach((v) => dots.appendChild(
+      el('span', { class: 'dot' + (progress.has(v.id) ? ' is-on' : '') })));
+    panel.querySelector('.panel-progress').classList.toggle('is-complete', m.complete);
+    panel.querySelector('.panel-progress-text').textContent = m.complete
+      ? `All ${m.total} memorized`
+      : `${m.done} of ${m.total} memorized`;
+  }
+
+  function syncVerseCards() {
+    document.querySelectorAll('.verse-card').forEach((card) => {
+      card.classList.toggle('is-memorized', progress.has(card.dataset.vid));
+      const btn = card.querySelector('.mem-btn');
+      if (btn) progress.syncCheck(btn);
+    });
+  }
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+  let resetTimer = null;
+
+  function renderProgressCard() {
+    const box = document.querySelector('.progress-card');
+    if (!box) return;
+    const s = progress.stats();
+    const pct = Math.round((s.done / s.total) * 100);
+    box.style.setProperty('--pct', pct);
+
+    let nextText;
+    if (!s.next) {
+      nextText = `Every verse memorized. You've reached the top level.`;
+    } else if (s.done === 0) {
+      nextText = 'Tap the check on a verse once you can say it from memory. Finish every verse in a module to reach Level 1.';
+    } else {
+      const left = s.next.total - s.next.done;
+      nextText = `${left} ${left === 1 ? 'verse' : 'verses'} left in Module ${pad2(s.next.id)} (${s.next.name}) to reach Level ${s.level + 1}.`;
+    }
+
+    const segs = s.modules.map((m) => el('span', {
+      class: 'seg' + (m.complete ? ' is-complete' : ''),
+      style: { '--accent': m.color, '--fill': String(m.done / m.total) },
+      title: `Module ${pad2(m.id)} · ${m.name}: ${m.done}/${m.total}`
+    }, [el('span', { class: 'seg-fill' })]));
+
+    const reset = el('button', { class: 'reset-btn progress-reset', type: 'button' }, 'Reset progress');
+    reset.hidden = s.done === 0;
+    reset.addEventListener('click', () => {
+      if (!reset.classList.contains('is-armed')) {
+        reset.classList.add('is-armed');
+        reset.textContent = 'Tap again to reset';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          reset.classList.remove('is-armed');
+          reset.textContent = 'Reset progress';
+        }, 3500);
+        return;
+      }
+      clearTimeout(resetTimer);
+      progress.clear();
+    });
+
+    box.replaceChildren(
+      el('div', { class: 'pc-head' }, [
+        el('div', { class: 'level-badge', 'aria-hidden': 'true' }, [
+          el('span', { class: 'level-badge-label' }, 'Level'),
+          el('span', { class: 'level-badge-num' }, String(s.level))
+        ]),
+        el('div', { class: 'pc-titles' }, [
+          el('div', { class: 'pc-eyebrow' }, 'Your progress'),
+          el('h2', { class: 'pc-title', id: 'progress-title' },
+            `Level ${s.level} of ${s.maxLevel}`),
+          el('div', { class: 'pc-sub' },
+            `${s.done} of ${s.total} verses · ${s.level} of ${s.maxLevel} modules complete`)
+        ])
+      ]),
+      el('div', {
+        class: 'pc-segments',
+        role: 'img',
+        'aria-label': `Modules: ${s.modules.map((m) => `${pad2(m.id)} ${m.done} of ${m.total}`).join(', ')}`
+      }, segs),
+      el('div', { class: 'pc-foot' }, [
+        el('p', { class: 'pc-next' }, nextText),
+        reset
+      ])
+    );
+  }
+
+  /* The header pill shows and hides the progress card. Open/closed is remembered. */
+  const DRAWER_KEY = 'clc-progress-open';
+  function setDrawer(open) {
+    const drawer = document.querySelector('.progress-drawer');
+    const pill = document.querySelector('button[data-progress-pill]');
+    if (!drawer || !pill) return;
+    drawer.classList.toggle('is-open', open);
+    drawer.inert = !open;
+    pill.setAttribute('aria-expanded', String(open));
+    try { localStorage.setItem(DRAWER_KEY, open ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
+  function initDrawer() {
+    const pill = document.querySelector('button[data-progress-pill]');
+    if (!pill) return;
+    let open = false;
+    try { open = localStorage.getItem(DRAWER_KEY) === '1'; } catch (e) { /* ignore */ }
+    setDrawer(open);
+    pill.addEventListener('click', () => setDrawer(pill.getAttribute('aria-expanded') !== 'true'));
+  }
+
+  function syncProgress() {
+    syncModuleCards();
+    syncVerseCards();
+    syncPanelProgress();
+    renderProgressCard();
+    if (dlg.open && memToggle.dataset.memId) progress.syncToggle(memToggle, memToggle.dataset.memId);
+  }
+  progress.subscribe(syncProgress);
+
   /* ===== INIT ===== */
   document.addEventListener('DOMContentLoaded', () => {
     /* Same key the Verse Wheel page uses, so the choice follows you between pages. */
@@ -585,6 +737,8 @@
       if (d === 'inline' || d === 'popup') state.display = d;
     } catch (e) { /* ignore */ }
     renderGrid();
+    renderProgressCard();
+    initDrawer();
     initTranslationToggle();
     bindDisplayButtons();
     setDisplay(state.display);
