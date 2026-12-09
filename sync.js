@@ -1,7 +1,7 @@
 /* Account sync for memorized-verse progress (Supabase, magic-link email sign-in).
 
-   Fill in SUPABASE_URL and SUPABASE_ANON_KEY below. Until both are set, sync is
-   off and the site works as before: progress stays in this browser only.
+   Project: "CLC Verses" on Supabase. The publishable key is meant for the browser;
+   row-level security keeps each user to their own row. Clear either value to turn sync off.
 
    Server shape: table `progress`, one row per user: { user_id, verses, updated_at },
    where `verses` matches localStorage: { "<verse id>": "<ISO date checked>" }.
@@ -12,8 +12,8 @@
    - Otherwise the server copy wins, so a reset or uncheck on one device reaches the others.
    - Every local change is pushed shortly after it happens. */
 (function () {
-  const SUPABASE_URL = '';
-  const SUPABASE_ANON_KEY = '';
+  const SUPABASE_URL = 'https://voskysarvelwikhhsfog.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_fBqi5DKfxe0W1J8-pHK9Gg_brYsKL9F';
 
   const progress = window.clcProgress;
   if (!progress || !SUPABASE_URL || !SUPABASE_ANON_KEY || !window.supabase) return;
