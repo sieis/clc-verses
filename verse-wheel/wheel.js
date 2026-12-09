@@ -10,8 +10,8 @@
   const TRANSLATION_KEY = 'clc-translation';
   /* Spin-time options: duration -> full turns before landing (fewer turns at
      shorter times so it stays readable, but always enough to pass every slice). */
-  const SPEEDS = { 1000: [2, 3], 3000: [3, 5], 6000: [5, 7] };
-  const DEFAULT_MS = 3000;
+  const SPEEDS = { 1000: [2, 3], 3000: [3, 5] };
+  const DEFAULT_MS = 1000;
   const HINT_WORDS = 5;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const progress = window.clcProgress;
@@ -44,8 +44,8 @@
   /* ===== STATE ===== */
   const state = {
     translation: 'NIV',
-    mode: 'random',        // 'random' | 'norepeat'
-    spinMs: DEFAULT_MS,    // 1000 | 3000 | 6000
+    mode: 'norepeat',      // 'random' | 'norepeat'
+    spinMs: DEFAULT_MS,    // 1000 | 3000
     counts: {},            // verse id -> times selected this session
     roundSeen: new Set(),  // verse ids seen in the current round (drives no-repeat)
     round: 1,

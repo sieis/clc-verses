@@ -62,124 +62,46 @@
 }
 </script>
 </head>
-<body data-translation="NIV">
+<body>
 
-<div class="wrap">
+<div class="wrap is-wide">
   <div class="page-top">
     <div class="eyebrow">I've hidden your word in my heart that I might not sin against you.</div>
     <div class="page-actions">
-      <button type="button" class="progress-pill" data-progress-pill aria-expanded="false" aria-controls="progress-drawer"></button>
+      <a class="progress-pill" data-progress-pill href="/app/"></a>
       <a class="pill-btn" href="/verse-wheel/">Verse Wheel</a>
       <button type="button" class="theme-toggle" aria-label="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
   </div>
-<div class="progress-drawer" id="progress-drawer" inert>
-  <div class="progress-drawer-inner">
-    <section class="progress-card" aria-labelledby="progress-title"><!-- rendered by app.js --></section>
-  </div>
-</div>
-<header class="site-header">
-  <h1>CLC Memory Verses</h1>
-  <p class="lede">A flashcard companion for the CLC 2 Year All-In program.</p>
-</header>
 
-<main>
-  <div class="grid-scene scene">
-    <div class="modules-section-head">
-      <div class="header-controls">
-        <div class="view-toggle" role="group" aria-label="View mode">
-          <button type="button" data-view="modules" aria-pressed="true">Modules</button>
-          <div class="divider"></div>
-          <button type="button" data-view="all" aria-pressed="false">All Verses</button>
-        </div>
-        <div class="translation-toggle" role="group" aria-label="Bible translation">
-          <button type="button" data-tr="NIV" aria-pressed="true">NIV</button>
-          <div class="divider"></div>
-          <button type="button" data-tr="ESV" aria-pressed="false">ESV</button>
-        </div>
-        <div class="display-toggle" role="group" aria-label="Verse display">
-          <button type="button" data-display="inline" aria-pressed="true">Inline</button>
-          <button type="button" data-display="popup" aria-pressed="false">Pop up</button>
-        </div>
-      </div>
+<main class="home-hero">
+  <div class="hero-copy">
+    <h1>CLC Memory Verses</h1>
+    <p class="lede">Hide God's word in your heart. Every memory verse from the CLC 2 Year All-In curriculum, with flashcards, a verse wheel, and progress you can track.</p>
+    <div class="hero-actions">
+      <a class="btn btn-solid hero-cta" href="/app/">Start memorizing</a>
+      <a class="hero-secondary" href="/verse-wheel/">or spin the Verse Wheel</a>
     </div>
-    <div class="module-grid"><!-- rendered by app.js --></div>
-    <div class="panel-container"><!-- panel injected here --></div>
   </div>
-
-  <div class="all-scene scene" hidden>
-    <div class="modules-section-head">
-      <div class="header-controls">
-        <div class="view-toggle" role="group" aria-label="View mode">
-          <button type="button" data-view="modules" aria-pressed="false">Modules</button>
-          <div class="divider"></div>
-          <button type="button" data-view="all" aria-pressed="true">All Verses</button>
-        </div>
-        <div class="translation-toggle" role="group" aria-label="Bible translation">
-          <button type="button" data-tr="NIV" aria-pressed="true">NIV</button>
-          <div class="divider"></div>
-          <button type="button" data-tr="ESV" aria-pressed="false">ESV</button>
-        </div>
-        <div class="display-toggle" role="group" aria-label="Verse display">
-          <button type="button" data-display="inline" aria-pressed="true">Inline</button>
-          <button type="button" data-display="popup" aria-pressed="false">Pop up</button>
-        </div>
-      </div>
-    </div>
-    <div class="verse-grid all-verses-grid"><!-- rendered by app.js --></div>
+  <div class="hero-video">
+    <iframe src="https://www.youtube-nocookie.com/embed/kFVUiHfwEnk" title="How to use CLC Verses" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </div>
 </main>
 </div>
-
-<dialog class="result" aria-labelledby="result-ref">
-  <div class="result-card">
-    <div class="result-top"></div>
-    <div class="result-body">
-      <div class="result-eyebrow"></div>
-      <div class="result-refrow">
-        <h2 class="result-ref" id="result-ref"></h2>
-        <div class="reveal-btns">
-          <button type="button" class="hint-btn" data-reveal="hint" aria-expanded="false" aria-controls="result-hint">Show hint</button>
-          <button type="button" class="hint-btn" data-reveal="verse" aria-expanded="false" aria-controls="result-hint">Show verse</button>
-        </div>
-      </div>
-      <div class="hint" id="result-hint" inert>
-        <div class="hint-inner">
-          <div class="hint-body">
-            <div class="hint-label"></div>
-            <p class="hint-text"></p>
-          </div>
-        </div>
-      </div>
-      <div class="mem-row">
-        <button type="button" class="mem-toggle" aria-pressed="false"><span class="mem-toggle-check" aria-hidden="true"></span><span class="mem-toggle-label">Mark memorized</span></button>
-      </div>
-      <div class="result-actions pop-actions">
-        <div class="pop-nav">
-          <button type="button" class="nav-link" data-step="-1" aria-label="Previous verse">&larr;</button>
-          <span class="pop-pos" aria-live="polite"></span>
-          <button type="button" class="nav-link" data-step="1" aria-label="Next verse">&rarr;</button>
-        </div>
-        <button type="button" class="pill-btn" data-act="close">Close</button>
-      </div>
-    </div>
-  </div>
-</dialog>
 
 <footer>
   <div class="footer-inner">
     <nav class="socials" aria-label="Links">
       <a href="https://www.youtube.com/@eamonncottrell" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></a>
+      <a href="https://x.com/EamonnCottrell" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7.1 4.2h-2l11.9 16z"/></svg></a>
       <a href="https://www.linkedin.com/in/eamonncottrell/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg></a>
       <a href="https://www.progressandperfection.com/" target="_blank" rel="noopener noreferrer" aria-label="Progress &amp; Perfection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 9h-3a15.7 15.7 0 0 0-1.4-5.9A8 8 0 0 1 18.9 11zM12 4c.8 1 1.9 3.1 2.3 7H9.7C10.1 7.1 11.2 5 12 4zM4.1 13h3a15.7 15.7 0 0 0 1.4 5.9A8 8 0 0 1 4.1 13zm3-2h-3a8 8 0 0 1 4.4-5.9A15.7 15.7 0 0 0 7.1 11zM12 20c-.8-1-1.9-3.1-2.3-7h4.6c-.4 3.9-1.5 6-2.3 7zm2.5-1.1a15.7 15.700 0 0 0 1.4-5.9h3a8 8 0 0 1-4.4 5.9z"/></svg></a>
     </nav>
-    <div class="byline">A project by <strong>Eamonn</strong></div>
-    <div class="attribution" data-attribution></div>
+    <div class="byline">Built by <strong>Eamonn</strong> for <a href="https://www.clchq.org/" target="_blank" rel="noopener noreferrer">CLC Headquarters</a></div>
   </div>
 </footer>
 
-<script src="data.js" defer></script>
-<script src="progress.js" defer></script>
-<script src="app.js" defer></script>
+<script src="/data.js" defer></script>
+<script src="/progress.js" defer></script>
 </body>
 </html>
