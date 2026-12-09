@@ -630,6 +630,43 @@
   const pad2 = (n) => String(n).padStart(2, '0');
   let resetTimer = null;
 
+  /* Sign-in row for account sync. Absent when sync.js is not configured. */
+  let syncNote = '';
+  function syncRow() {
+    const sync = window.clcSync;
+    if (!sync) return null;
+    const user = sync.user();
+    if (user) {
+      return el('div', { class: 'pc-sync' }, [
+        el('p', { class: 'pc-sync-text' }, `Synced as ${user.email}`),
+        el('button', {
+          class: 'reset-btn progress-reset', type: 'button',
+          onclick: () => { syncNote = ''; sync.signOut(); }
+        }, 'Sign out')
+      ]);
+    }
+    const input = el('input', {
+      class: 'pc-sync-input', type: 'email', required: '', autocomplete: 'email',
+      placeholder: 'you@example.com', 'aria-label': 'Email for sign-in link'
+    });
+    const send = el('button', { class: 'reset-btn progress-reset', type: 'submit' }, 'Send link');
+    const form = el('form', {
+      class: 'pc-sync',
+      onsubmit: async (e) => {
+        e.preventDefault();
+        send.disabled = true;
+        const { error } = await sync.signIn(input.value.trim());
+        syncNote = error ? 'Could not send the link. Try again.' : `Check ${input.value.trim()} for a sign-in link.`;
+        renderProgressCard();
+      }
+    }, [
+      el('p', { class: 'pc-sync-text' }, syncNote || 'Sign in to keep your progress on every device.'),
+      input,
+      send
+    ]);
+    return form;
+  }
+
   function renderProgressCard() {
     const box = document.querySelector('.progress-card');
     if (!box) return;
@@ -670,7 +707,7 @@
       progress.clear();
     });
 
-    box.replaceChildren(
+    box.replaceChildren(...[
       el('div', { class: 'pc-head' }, [
         el('div', { class: 'level-badge', 'aria-hidden': 'true' }, [
           el('span', { class: 'level-badge-label' }, 'Level'),
@@ -692,8 +729,9 @@
       el('div', { class: 'pc-foot' }, [
         el('p', { class: 'pc-next' }, nextText),
         reset
-      ])
-    );
+      ]),
+      syncRow()
+    ].filter(Boolean));
   }
 
   /* The header pill shows and hides the progress card. Open/closed is remembered. */
@@ -724,6 +762,7 @@
     if (dlg.open && memToggle.dataset.memId) progress.syncToggle(memToggle, memToggle.dataset.memId);
   }
   progress.subscribe(syncProgress);
+  if (window.clcSync) window.clcSync.subscribe(renderProgressCard);
 
   /* ===== INIT ===== */
   document.addEventListener('DOMContentLoaded', () => {
