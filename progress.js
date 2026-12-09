@@ -1,5 +1,4 @@
-/* Memorized-verse progress. Honor system, stored in this browser,
-   and synced to an account by sync.js when signed in.
+/* Memorized-verse progress. Honor system, stored in this browser only.
 
    Storage shape (localStorage 'clc-progress-v1'):
      { v: 1, verses: { "<verse id>": "<ISO date checked>" } }
@@ -71,15 +70,6 @@
     marks = {};
     save();
     emit({ cleared: true, before, after: stats() });
-  }
-
-  /* Used by sync.js: swap in marks from the server and redraw everything. */
-  function replaceAll(next) {
-    const before = stats();
-    marks = {};
-    for (const [id, at] of Object.entries(next || {})) if (verseIndex.has(id)) marks[id] = at;
-    save();
-    emit({ external: true, synced: true, before, after: stats() });
   }
 
   function reloadFromStorage() {
@@ -199,8 +189,6 @@
 
   window.clcProgress = {
     has,
-    all: () => ({ ...marks }),
-    replaceAll,
     set,
     toggle: (id) => set(id, !has(id)),
     clear,
