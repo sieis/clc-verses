@@ -115,7 +115,9 @@ button {
   gap: var(--sp-xs);
   margin-bottom: var(--sp-md);
 }
-.page-actions { display: flex; align-items: center; gap: var(--sp-xxs); }
+.page-actions { display: flex; align-items: center; gap: var(--sp-xxs); margin-left: auto; }
+.page-actions .translation-toggle { padding: 3px; }
+.page-actions .translation-toggle button { padding: 7px 12px; font-size: 13px; }
 
 .site-header { margin-bottom: var(--sp-xl); }
 .eyebrow {
@@ -960,6 +962,13 @@ button.progress-pill[aria-expanded="true"] { border-color: var(--primary); }
   .page-top .eyebrow { order: 2; flex: 1 1 100%; }
   .page-actions { margin-left: auto; }
   .pill-count { display: none; }
+  .site-header { margin-bottom: var(--sp-sm); }
+  .site-header h1 { margin-bottom: var(--sp-xxs); }
+  .header-controls { flex-wrap: nowrap; gap: 6px; }
+  .header-controls > div { padding: 3px; gap: 0; }
+  .header-controls > div > button { padding: 7px 8px; font-size: 12px; }
+  .hide-sm { display: none; }
+  .page-actions .pill-btn { padding: 8px 12px; font-size: 13px; }
 }
 @media (max-width: 420px) {
   .progress-card { padding: var(--sp-xs); }
