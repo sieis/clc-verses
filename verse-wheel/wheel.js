@@ -465,15 +465,14 @@
     const seen = wheelVerses.filter((v) => state.counts[v.id]).length;
     $('[data-stat="spins"]').textContent = state.spins;
     $('[data-stat="seen"]').innerHTML = `${seen}<small> / ${N}</small>`;
-    $('[data-stat="round"]').textContent = state.round;
 
     const left = roundLeft();
     if (state.mode === 'random') {
-      modeNote.textContent = 'Every spin is independent, so the same verse can come up again, even back to back.';
+      modeNote.textContent = 'Verses can repeat.';
     } else if (left === 0) {
-      modeNote.textContent = `Round ${state.round} is complete. The next spin starts round ${state.round + 1}.`;
+      modeNote.textContent = 'All seen. Next spin starts over.';
     } else {
-      modeNote.textContent = `No verse repeats until all ${N} have come up. ${left} left in round ${state.round}.`;
+      modeNote.textContent = `${left} of ${N} left before repeats.`;
     }
 
     resetBtn.disabled = state.spinning || (state.spins === 0);

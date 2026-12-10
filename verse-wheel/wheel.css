@@ -1,14 +1,5 @@
 /* Verse Wheel page. Tokens and base come from /styles.css. */
 
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-xs);
-  flex-wrap: wrap;
-  margin-bottom: var(--sp-md);
-}
-
 /* ===== STAGE: wheel + controls ===== */
 .stage {
   display: grid;
@@ -133,13 +124,14 @@
 .spin-btn:active:not(:disabled) { transform: scale(0.99); box-shadow: var(--shadow-sm); }
 .spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.mode-toggle, .speed-toggle { display: flex; }
-.mode-toggle button, .speed-toggle button { flex: 1; text-align: center; }
+.mode-toggle, .speed-toggle, .set-toggle { display: flex; }
+.mode-toggle button, .speed-toggle button, .set-toggle button { flex: 1; text-align: center; }
+.set-toggle button:disabled { opacity: 0.4; cursor: not-allowed; }
 .mode-note {
   color: var(--body);
   font-size: 14px;
   line-height: 1.5;
-  min-height: 3em;
+  white-space: nowrap;
 }
 
 .stats {
@@ -190,7 +182,6 @@
   font-weight: 600;
   letter-spacing: -0.2px;
 }
-.section-tools { display: flex; flex-wrap: wrap; gap: var(--sp-xxs); }
 .section-note { color: var(--body); font-size: 14px; margin-bottom: var(--sp-xs); }
 
 /* .reset-btn lives in /styles.css (shared with the home page). */
@@ -291,5 +282,6 @@
   .result-body { padding: var(--sp-sm); }
 }
 @media (max-width: 420px) {
+  .set-toggle button { padding-left: 8px; padding-right: 8px; }
   .chip-grid { grid-template-columns: 1fr; }
 }
