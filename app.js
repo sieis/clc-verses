@@ -727,7 +727,7 @@
 
   /* ===== INIT ===== */
   document.addEventListener('DOMContentLoaded', () => {
-    /* Same key the Verse Wheel page uses, so the choice follows you between pages. */
+    /* Same key the Quiz page uses, so the choice follows you between pages. */
     try {
       const saved = localStorage.getItem('clc-translation');
       if (saved === 'NIV' || saved === 'ESV') state.translation = saved;
