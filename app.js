@@ -664,7 +664,10 @@
 
     let nextText;
     if (!s.next) {
-      nextText = `Every passage memorized. You've reached the top level.`;
+      nextText = [
+        `You’ve memorized all ${s.total} CLC passages! `,
+        el('a', { href: 'https://re-verse-web.netlify.app/' }, 'Try the 52-week Re-Verse challenge')
+      ];
     } else if (s.done === 0) {
       nextText = 'Tap the check on a passage once you can say it from memory. Finish every passage in a module to reach Level 1.';
     } else {

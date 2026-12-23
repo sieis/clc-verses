@@ -953,7 +953,7 @@ button.progress-pill[aria-expanded="true"] { border-color: var(--primary); }
   border-width: 2px;
   box-shadow: none;
 }
-.hero-actions svg {
+.hero-actions svg, .challenge svg {
   width: 1.3em;
   height: 1.3em;
   fill: none;
@@ -1039,7 +1039,29 @@ button.progress-pill[aria-expanded="true"] { border-color: var(--primary); }
 .watch span { display: flex; align-items: center; gap: .7rem; font-weight: 700; }
 .watch:hover span { text-decoration: underline; }
 .watch svg { fill: #ff765b; width: 1.25rem; }
-.psalm { margin-block: 0; padding-block: 3.5rem; text-align: center; border-top: 1px solid var(--hairline); }
+.challenge {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--surface-2) var(--paper);
+  border-radius: var(--r-lg);
+}
+.challenge .stamp {
+  /* Summit with a flag, from the Leadership module. */
+  --stamp-x: 66.6667%;
+  --stamp-y: 100%;
+  flex: none;
+  width: clamp(5rem, 10vw, 8rem);
+  margin: 0;
+  color: var(--primary);
+}
+.challenge h2 { font: 400 clamp(2rem, 3.5vw, 3rem)/1.1 var(--display); text-transform: uppercase; text-wrap: balance; }
+.challenge p { max-width: 64ch; margin-top: .8rem; line-height: 1.55; color: var(--body); }
+.challenge .btn { flex: none; margin-left: auto; font-size: 1rem; font-weight: 750; text-decoration: none; }
+.challenge svg { margin-left: .5em; vertical-align: middle; }
+.pc-next a { color: var(--primary); font-weight: 700; text-underline-offset: 3px; }
+.psalm { margin-block: 0; padding-block: 3.5rem; text-align: center; }
 .psalm blockquote { max-width: 40ch; margin: 0 auto 1rem; font: italic clamp(1.5rem, 3vw, 2rem)/1.4 var(--serif); }
 .psalm figcaption { justify-content: center; }
 
@@ -1064,6 +1086,8 @@ button.progress-pill[aria-expanded="true"] { border-color: var(--primary); }
   .header-controls button, .toolbar-toggles button { padding: .65rem .85rem; }
 }
 @media (max-width: 46.25rem) {
+  .challenge { flex-direction: column; text-align: center; }
+  .challenge .btn { margin-left: 0; }
   .home-hero, .guide { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2.5rem; }
   .hero-copy { text-align: center; }
   .hero-copy h1 { font-size: min(22vw, 7.75rem); }

@@ -60,6 +60,8 @@ async function practice(width, colorScheme) {
   await checkPage(page);
   assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme);
   assert.equal(await page.locator('iframe').count(), 0);
+  const challengeURL = 'https://re-verse-web.netlify.app/';
+  assert.equal(await page.locator('#next-challenge a').getAttribute('href'), challengeURL);
   if (!hasTouch) await page.click('.motion');
   const links = page.locator('.strip-track ol:first-child a');
   assert.equal(await links.count(), 12);
@@ -120,6 +122,15 @@ async function practice(width, colorScheme) {
   assert.equal(await page.evaluate(() => clcProgress.stats().done), 1);
   await confirmReset(page, '.progress-reset', hasTouch);
   assert.equal(await page.evaluate(() => clcProgress.stats().done), 0);
+  assert.equal(await page.locator('.pc-next a').count(), 0);
+  // Simulate returning with all 12 modules completed in this browser.
+  await page.evaluate(() => {
+    const passages = versesData.modules.flatMap(m => m.verses);
+    const verses = Object.fromEntries(passages.map(v => [v.id, new Date().toISOString()]));
+    localStorage.setItem('clc-progress-v1', JSON.stringify({ v: 1, verses }));
+  });
+  await page.reload();
+  assert.equal(await page.locator('.pc-next a').getAttribute('href'), challengeURL);
   await page.click('.theme-toggle');
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('data-theme'), colorScheme === 'dark' ? 'light' : 'dark');
