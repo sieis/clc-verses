@@ -119,6 +119,7 @@
   const modeNote = $('.mode-note');
   const resetBtn = $('.session-reset-btn');
   const chipGrid = $('.chip-grid');
+  const removedGrid = $('.removed-grid');
   const sectionList = $('.section-list');
   const sectionNote = $('.section-note');
   const live = $('#live');
@@ -175,7 +176,7 @@
     });
 
     /* One font size for the whole wheel, shrunk until the longest reference fits. */
-    const family = "'Inter', -apple-system, system-ui, sans-serif";
+    const family = cssVar('--font');
     const maxLen = R - hubR - 24;
     let fs = Math.max(8, Math.min(14, ((2 * Math.PI * R * 0.7) / N) * 0.5));
     ctx.font = `600 ${fs}px ${family}`;
@@ -253,36 +254,21 @@
     readoutRef.textContent = v ? v.ref : 'Press spin';
     /* Once there is a pick, the card can reopen its result. */
     const clickable = mode === 'final' && !!v;
-    readout.tabIndex = clickable ? 0 : -1;
-    if (clickable) {
-      readout.setAttribute('role', 'button');
-      readout.setAttribute('aria-label', `Show ${v.ref} again`);
-      readout.removeAttribute('aria-hidden');
-    } else {
-      readout.removeAttribute('role');
-      readout.removeAttribute('aria-label');
-      readout.setAttribute('aria-hidden', 'true');
-    }
+    readout.disabled = !clickable;
+    if (clickable) readout.setAttribute('aria-label', `Show ${v.ref} again`);
+    else readout.removeAttribute('aria-label');
   }
 
-  function reopenLast() {
-    if (state.spinning || dlg.open || !state.last) return;
-    showResult(verses[byId.get(state.last)]);
-  }
-  readout.addEventListener('click', () => { if (readout.classList.contains('is-final')) reopenLast(); });
-  readout.addEventListener('keydown', (e) => {
-    if ((e.key === 'Enter' || e.key === ' ') && readout.classList.contains('is-final')) {
-      e.preventDefault();
-      reopenLast();
-    }
+  readout.addEventListener('click', () => {
+    if (!state.spinning && !dlg.open && state.last) showResult(verses[byId.get(state.last)]);
   });
 
   function spin() {
-    if (state.spinning || dlg.open) return;
+    if (state.spinning || dlg.open || state.pending) return;
     state.spinning = true;
     spinBtn.disabled = true;
     resetBtn.disabled = true;
-    setEditing(false);
+    renderSections();
     spinBtn.textContent = 'Spinning…';
     live.textContent = 'Spinning.';
 
@@ -311,7 +297,6 @@
       spinBtn.textContent = 'Spin';
       spinBtn.disabled = false;
       resetBtn.disabled = false;
-      setEditing(true);
 
       commitPick(index, rollover);
       const v = wheelVerses[index];
@@ -366,7 +351,7 @@
     if (open && shown) {
       const text = shown.text[state.translation];
       $('.hint-label', dlg).textContent =
-        mode === 'hint' ? 'First five words' : `Full verse · ${state.translation}`;
+        mode === 'hint' ? 'First five words' : `Full passage · ${state.translation}`;
       $('.hint-text', dlg).textContent = mode === 'hint' ? firstWords(text, HINT_WORDS) : text;
     }
     hintEl.classList.toggle('is-open', open);
@@ -375,7 +360,7 @@
     revealBtns.forEach((btn) => {
       const on = btn.dataset.reveal === mode;
       btn.setAttribute('aria-expanded', String(on));
-      btn.textContent = `${on ? 'Hide' : 'Show'} ${btn.dataset.reveal}`;
+      btn.textContent = `${on ? 'Hide' : 'Show'} ${btn.dataset.reveal === 'verse' ? 'passage' : 'hint'}`;
     });
   }
 
@@ -425,7 +410,9 @@
 
   /* ===== TRACKER + STATS ===== */
   function buildTracker() {
-    chipGrid.innerHTML = '';
+    chipGrid.replaceChildren();
+    removedGrid.replaceChildren();
+    $('.removed').hidden = state.excluded.size === 0;
     verses.forEach((v) => {
       const li = document.createElement('li');
       li.className = 'chip';
@@ -436,12 +423,12 @@
         progress.CHECK_SVG + '</span><span class="chip-ref-text"></span></span>' +
         '<span class="chip-count"></span><button type="button" class="chip-remove"></button>';
       li.querySelector('.chip-ref-text').textContent = v.ref;
-      chipGrid.appendChild(li);
+      (state.excluded.has(v.id) ? removedGrid : chipGrid).appendChild(li);
     });
   }
 
   function render({ flash } = {}) {
-    chipGrid.querySelectorAll('.chip').forEach((li) => {
+    document.querySelectorAll('.chip').forEach((li) => {
       const n = state.counts[li.dataset.id] || 0;
       li.classList.toggle('is-hit', n > 0);
       li.querySelector('.chip-count').textContent = n;
@@ -468,7 +455,7 @@
 
     const left = roundLeft();
     if (state.mode === 'random') {
-      modeNote.textContent = 'Verses can repeat.';
+      modeNote.textContent = 'Passages can repeat.';
     } else if (left === 0) {
       modeNote.textContent = 'All seen. Next spin starts over.';
     } else {
@@ -484,41 +471,49 @@
     sectionList.querySelectorAll('.section-btn').forEach((btn) => {
       const mv = verses.filter((v) => String(v.moduleId) === btn.dataset.mod);
       const on = mv.filter((v) => !state.excluded.has(v.id)).length;
-      btn.setAttribute('aria-pressed', String(on > 0));
+      btn.setAttribute('aria-pressed', on > 0 && on < mv.length ? 'mixed' : String(on > 0));
       btn.classList.toggle('is-partial', on > 0 && on < mv.length);
       btn.querySelector('.section-n').textContent = `${on}/${mv.length}`;
     });
-    sectionNote.textContent = `${N} of ${TOTAL} verses on the wheel.`;
-    $('.restore-btn').disabled = state.spinning || state.excluded.size === 0;
+    sectionNote.textContent = `${N} of ${TOTAL} passages on the wheel.`;
+    $('.restore-btn').disabled = state.spinning;
     const memIds = verses.filter((v) => progress.has(v.vid)).map((v) => v.id);
     const sameAs = (ids) => ids.length === N && ids.every((id) => !state.excluded.has(id));
     const todoIds = verses.filter((v) => !progress.has(v.vid)).map((v) => v.id);
-    $('[data-set="memorized"]').disabled = state.spinning || memIds.length === 0 || sameAs(memIds);
-    $('[data-set="todo"]').disabled = state.spinning || todoIds.length === 0 ||
-      memIds.length === 0 || sameAs(todoIds);
-    const lock = state.spinning;
-    sectionList.querySelectorAll('button').forEach((b) => { b.disabled = lock; });
-    chipGrid.querySelectorAll('.chip-remove').forEach((b) => { b.disabled = lock; });
+    const active = !state.excluded.size ? 'all'
+      : sameAs(memIds) ? 'memorized' : sameAs(todoIds) ? 'todo' : null;
+    document.querySelectorAll('[data-set]').forEach(btn => {
+      const selected = btn.dataset.set === active;
+      btn.setAttribute('aria-pressed', String(selected));
+      btn.classList.toggle('is-active', selected);
+      btn.disabled = state.spinning || (btn.dataset.set !== 'all' && (!memIds.length || !todoIds.length));
+    });
+    document.querySelectorAll('.section-btn, .chip-remove').forEach(btn => {
+      btn.disabled = state.spinning || (N === 1 && chipGrid.contains(btn));
+    });
   }
-
-  function setEditing() { renderSections(); }
 
   /* Change which verses are on the wheel. `ids` are verse ids; `on` adds them. */
   function setOnWheel(ids, on) {
     if (state.spinning) return;
     const next = new Set(state.excluded);
     ids.forEach((id) => (on ? next.delete(id) : next.add(id)));
+    updateWheel(next);
+  }
+
+  function updateWheel(next) {
     if (next.size >= TOTAL) {
-      live.textContent = 'The wheel needs at least one verse.';
-      sectionNote.textContent = 'The wheel needs at least one verse.';
+      live.textContent = 'The wheel needs at least one passage.';
+      sectionNote.textContent = 'The wheel needs at least one passage.';
       return;
     }
     state.excluded = next;
     saveExcluded();
     applyWheelSet();
+    buildTracker();
     drawWheel();
     render();
-    live.textContent = `${N} verses on the wheel.`;
+    live.textContent = `${N} ${N === 1 ? 'passage' : 'passages'} on the wheel.`;
   }
 
   function buildSections() {
@@ -539,30 +534,31 @@
     const btn = e.target.closest('.section-btn');
     if (!btn) return;
     const ids = verses.filter((v) => String(v.moduleId) === btn.dataset.mod).map((v) => v.id);
-    const anyOn = ids.some((id) => !state.excluded.has(id));
-    setOnWheel(ids, !anyOn);
+    setOnWheel(ids, ids.some(id => state.excluded.has(id)));
   });
-  chipGrid.addEventListener('click', (e) => {
-    const rm = e.target.closest('.chip-remove');
-    if (!rm) return;
-    const id = rm.closest('.chip').dataset.id;
+  function togglePassage(event) {
+    const button = event.target.closest('.chip-remove');
+    if (!button) return;
+    const grid = event.currentTarget;
+    const index = [...grid.children].indexOf(button.closest('.chip'));
+    const id = button.closest('.chip').dataset.id;
     setOnWheel([id], state.excluded.has(id));
+    const next = grid.children[index] || grid.lastElementChild || chipGrid.lastElementChild;
+    const target = next.querySelector('.chip-remove');
+    (target.disabled ? $('.restore-btn') : target).focus({ preventScroll: true });
+  }
+  chipGrid.addEventListener('click', togglePassage);
+  removedGrid.addEventListener('click', togglePassage);
+  $('.restore-btn').addEventListener('click', () => {
+    setOnWheel([...state.excluded], true);
+    chipGrid.querySelector('.chip-remove').focus();
   });
-  $('.restore-btn').addEventListener('click', () => setOnWheel([...state.excluded], true));
 
-  /* Quick sets: put only memorized (or only not-yet-memorized) verses on the wheel. */
-  document.querySelectorAll('.set-btn').forEach((btn) => btn.addEventListener('click', () => {
+  document.querySelectorAll('[data-set]').forEach(btn => btn.addEventListener('click', () => {
     if (state.spinning) return;
-    const want = btn.dataset.set === 'memorized';
-    const keep = verses.filter((v) => progress.has(v.vid) === want).map((v) => v.id);
-    if (!keep.length) return;
-    const keepSet = new Set(keep);
-    state.excluded = new Set(verses.filter((v) => !keepSet.has(v.id)).map((v) => v.id));
-    saveExcluded();
-    applyWheelSet();
-    drawWheel();
-    render();
-    live.textContent = `${N} verses on the wheel.`;
+    const set = btn.dataset.set;
+    const excluded = verses.filter(v => set !== 'all' && progress.has(v.vid) !== (set === 'memorized'));
+    updateWheel(new Set(excluded.map(v => v.id)));
   }));
 
   progress.subscribe(() => {
@@ -580,7 +576,7 @@
   resetBtn.addEventListener('click', () => {
     if (!resetBtn.classList.contains('is-armed')) {
       resetBtn.classList.add('is-armed');
-      resetBtn.textContent = 'Click again to confirm';
+      resetBtn.textContent = 'Tap again to reset';
       armTimer = setTimeout(disarmReset, 3500);
       return;
     }

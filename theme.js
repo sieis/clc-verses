@@ -1,7 +1,7 @@
 /* Sets html[data-theme] before first paint. Follows the device setting until the user picks one. */
 (function () {
   var KEY = 'reverse-theme';
-  var META = { light: '#faf8f5', dark: '#14181c' };
+  var META = { light: '#faf6eb', dark: '#191b18' };
   var root = document.documentElement;
 
   function apply(theme) {

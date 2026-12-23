@@ -4,10 +4,11 @@
 
 This is a static, client-side web app (HTML/CSS/vanilla JavaScript, no build step or backend). Verse and translation text lives in `data.js` as a plain JS object; `app.js` handles rendering, module navigation, translation switching, and view transitions.
 
-The home page (/) is a landing page linking to the app at /app/. Verses are organized into 12 color-coded modules matching the All-In curriculum, with a Module View and an All Verses view, a NIV/ESV translation toggle, and expandable accordion verse cards. A Quiz sub page (/verse-wheel/) spins to a random verse, with true-random and no-repeat modes, a first-five-words hint, and a per-session pick tracker.
+The home page (/) is a landing page linking to the app at /app/. Verses are organized into 12 color-coded modules matching the All-In curriculum, with Modules and All Passages views, a NIV/ESV translation toggle, and inline or pop-up flashcards. The Quiz page (/verse-wheel/) uses the Verse Wheel to pick a random passage, with true-random and no-repeat modes, a first-five-words hint, and a per-session pick tracker.
 
 ## Docs
 
+- [Design notes](https://raw.githubusercontent.com/sieis/clc-verses/main/design.md)
 - [README](https://raw.githubusercontent.com/sieis/clc-verses/main/README.md): project overview, features, and contributing instructions
 
 ## Site
@@ -16,7 +17,7 @@ The home page (/) is a landing page linking to the app at /app/. Verses are orga
 - [index.html](https://raw.githubusercontent.com/sieis/clc-verses/main/index.html): home page markup
 - [app/index.html](https://raw.githubusercontent.com/sieis/clc-verses/main/app/index.html): app page markup
 - [app.js](https://raw.githubusercontent.com/sieis/clc-verses/main/app.js): application logic
-- [verse-wheel/index.html](https://raw.githubusercontent.com/sieis/clc-verses/main/verse-wheel/index.html): Quiz page markup and styles
+- [verse-wheel/index.html](https://raw.githubusercontent.com/sieis/clc-verses/main/verse-wheel/index.html): Quiz page markup
 - [verse-wheel/wheel.js](https://raw.githubusercontent.com/sieis/clc-verses/main/verse-wheel/wheel.js): Quiz logic
 - [data.js](https://raw.githubusercontent.com/sieis/clc-verses/main/data.js): verse and translation data
 

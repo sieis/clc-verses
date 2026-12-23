@@ -9,10 +9,6 @@
   const VT_SOURCE_CLASS = 'is-vt-source';
   const VT_SUPPORTED = typeof document.startViewTransition === 'function';
 
-  /* One-time diagnostic so it's obvious in DevTools whether the API is being used. */
-  console.log('[CLC] View Transitions API supported:', VT_SUPPORTED,
-    '| prefers-reduced-motion:', window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
   const state = {
     translation: 'NIV',
     display: 'inline',   // 'inline' | 'popup'
@@ -38,7 +34,7 @@
      clicked card's rect to its natural rect using Web Animations API. */
   function flipPanelFromCard(cardRect) {
     const panel = document.querySelector('.panel');
-    if (!panel || !cardRect) return Promise.resolve();
+    if (!panel || !cardRect || reduced.matches) return Promise.resolve();
     const panelRect = panel.getBoundingClientRect();
     const dx = cardRect.left - panelRect.left;
     const dy = cardRect.top - panelRect.top;
@@ -55,7 +51,7 @@
 
   function fadePanelOut() {
     const panel = document.querySelector('.panel');
-    if (!panel) return Promise.resolve();
+    if (!panel || reduced.matches) return Promise.resolve();
     return panel.animate([
       { opacity: 1, transform: 'none' },
       { opacity: 0, transform: 'translateY(8px) scale(0.99)' }
@@ -90,6 +86,17 @@
   };
 
   /* ===== RENDER ===== */
+  function moduleStamp(id) {
+    return el('span', {
+      class: 'stamp',
+      'aria-hidden': 'true',
+      style: {
+        '--stamp-x': ((id - 1) % 4) * 100 / 3 + '%',
+        '--stamp-y': Math.floor((id - 1) / 4) * 50 + '%'
+      }
+    });
+  }
+
   function renderGrid() {
     const grid = document.querySelector('.module-grid');
     grid.innerHTML = '';
@@ -101,13 +108,10 @@
         style: { '--accent': mod.color },
         onclick: () => openModule(mod.id)
       }, [
-        el('div', { class: 'card-top' }, [
-          el('span', { class: 'card-progress', 'aria-hidden': 'true' })
-        ]),
-        el('div', { class: 'card-bottom' }, [
-          el('div', { class: 'module-num' }, `Module ${String(mod.id).padStart(2, '0')}`),
-          el('div', { class: 'module-name' }, mod.name)
-        ])
+        el('span', { class: 'module-num' }, `Module ${pad2(mod.id)}`),
+        el('span', { class: 'card-progress', 'aria-hidden': 'true' }),
+        moduleStamp(mod.id),
+        el('span', { class: 'module-name' }, mod.name)
       ]);
       grid.appendChild(card);
     });
@@ -123,7 +127,7 @@
       badge.innerHTML = m.complete ? progress.CHECK_SVG : '';
       badge.append(m.complete ? 'Done' : `${m.done}/${m.total}`);
       card.setAttribute('aria-label',
-        `Module ${m.id}: ${m.name}. ${m.done} of ${m.total} verses memorized.`);
+        `Module ${m.id}: ${m.name}. ${m.done} of ${m.total} passages memorized.`);
     });
   }
 
@@ -173,9 +177,10 @@
         ])
       ]),
       el('div', { class: 'panel-header' }, [
+        moduleStamp(mod.id),
         el('div', { class: 'panel-eyebrow' },
           `Module ${String(mod.id).padStart(2, '0')}`),
-        el('h2', { class: 'panel-title' }, mod.name),
+        el('h1', { class: 'panel-title', tabindex: '-1' }, mod.name),
         el('div', { class: 'panel-progress' }, [
           el('div', { class: 'panel-progress-dots', 'aria-hidden': 'true' }),
           el('span', { class: 'panel-progress-text' })
@@ -192,6 +197,7 @@
     bindDisplayButtons(panel);
     setTranslation(state.translation);
     setDisplay(state.display);
+    setModuleUrl(moduleId);
     return panel;
   }
 
@@ -213,11 +219,11 @@
       class: 'hint-btn',
       type: 'button',
       'aria-pressed': 'false'
-    }, 'Show verse');
+    }, 'Show passage');
     btn.addEventListener('click', () => {
       const full = card.classList.toggle('is-full');
       btn.setAttribute('aria-pressed', String(full));
-      btn.textContent = full ? 'Show hint' : 'Show verse';
+      btn.textContent = full ? 'Show hint' : 'Show passage';
     });
     return btn;
   }
@@ -282,7 +288,15 @@
   /* ===== MODULE OPEN / CLOSE =====
      Uses View Transitions API when available; falls back to FLIP (open) /
      fade (close) via the Web Animations API. */
-  function openModule(moduleId) {
+  // Keep shared links and reloads on the visible module.
+  function setModuleUrl(id) {
+    const url = new URL(location.href);
+    if (id == null) url.searchParams.delete('module');
+    else url.searchParams.set('module', id);
+    history.replaceState(history.state, '', url);
+  }
+
+  function openModule(moduleId, initial = false) {
     if (state.isAnimating) return;
     state.isAnimating = true;
     state.activeModule = moduleId;
@@ -300,12 +314,16 @@
       grid.hidden = true;
       if (sectionHead) sectionHead.hidden = true;
       if (siteHeader) siteHeader.hidden = true;
-      renderPanel(moduleId);
+      const panel = renderPanel(moduleId);
+      if (!initial) panel.querySelector('.panel-title').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     };
 
     let done;
-    if (VT_SUPPORTED) {
+    if (initial) {
+      swap();
+      done = Promise.resolve();
+    } else if (VT_SUPPORTED) {
       done = document.startViewTransition(swap).finished.catch(() => {});
     } else {
       swap();
@@ -325,7 +343,7 @@
     state.activeModule = moduleId;
 
     const swap = () => {
-      renderPanel(moduleId);
+      renderPanel(moduleId).querySelector('.panel-title').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     };
 
@@ -360,7 +378,11 @@
       if (sectionHead) sectionHead.hidden = false;
       if (siteHeader) siteHeader.hidden = false;
       const card = document.querySelector(`.module-card[data-module="${moduleId}"]`);
-      if (card) card.classList.add(VT_SOURCE_CLASS);
+      setModuleUrl(null);
+      if (card) {
+        card.classList.add(VT_SOURCE_CLASS);
+        card.focus();
+      }
     };
 
     let done;
@@ -416,7 +438,10 @@
     if (view === state.view) return;
     state.view = view;
     syncViewToggleButtons(view);
-    withViewTransition(() => applyView(view));
+    withViewTransition(() => {
+      applyView(view);
+      document.querySelector('.scene:not([hidden]) [data-view="' + view + '"]').focus({ preventScroll: true });
+    });
   }
 
   function initViewToggle() {
@@ -456,7 +481,7 @@
     dlg.querySelectorAll('.hint-btn[data-reveal]').forEach(btn => {
       const on = btn.dataset.reveal === state.reveal;
       btn.setAttribute('aria-expanded', String(on));
-      btn.textContent = `${on ? 'Hide' : 'Show'} ${btn.dataset.reveal}`;
+      btn.textContent = `${on ? 'Hide' : 'Show'} ${btn.dataset.reveal === 'verse' ? 'passage' : 'hint'}`;
     });
     fillPopupText();
   }
@@ -526,7 +551,7 @@
     if (open) {
       const text = pop.seq[pop.i].verse.text[state.translation];
       dlg.querySelector('.hint-label').textContent =
-        state.reveal === 'hint' ? 'First five words' : `Full verse · ${state.translation}`;
+        state.reveal === 'hint' ? 'First five words' : `Full passage · ${state.translation}`;
       dlg.querySelector('.hint-text').textContent =
         state.reveal === 'hint' ? firstWords(text, HINT_WORDS) : text;
     }
@@ -639,12 +664,12 @@
 
     let nextText;
     if (!s.next) {
-      nextText = `Every verse memorized. You've reached the top level.`;
+      nextText = `Every passage memorized. You've reached the top level.`;
     } else if (s.done === 0) {
-      nextText = 'Tap the check on a verse once you can say it from memory. Finish every verse in a module to reach Level 1.';
+      nextText = 'Tap the check on a passage once you can say it from memory. Finish every passage in a module to reach Level 1.';
     } else {
       const left = s.next.total - s.next.done;
-      nextText = `${left} ${left === 1 ? 'verse' : 'verses'} left in Module ${pad2(s.next.id)} (${s.next.name}) to reach Level ${s.level + 1}.`;
+      nextText = `${left} ${left === 1 ? 'passage' : 'passages'} left in Module ${pad2(s.next.id)} (${s.next.name}) to reach Level ${s.level + 1}.`;
     }
 
     const segs = s.modules.map((m) => el('span', {
@@ -681,7 +706,7 @@
           el('h2', { class: 'pc-title', id: 'progress-title' },
             `Level ${s.level} of ${s.maxLevel}`),
           el('div', { class: 'pc-sub' },
-            `${s.done} of ${s.total} verses · ${s.level} of ${s.maxLevel} modules complete`)
+            `${s.done} of ${s.total} passages · ${s.level} of ${s.maxLevel} modules complete`)
         ])
       ]),
       el('div', {
@@ -744,5 +769,13 @@
     setDisplay(state.display);
     syncReveal();
     initViewToggle();
+    const url = new URL(location.href);
+    if (url.searchParams.get('progress') === 'open') {
+      setDrawer(true);
+      url.searchParams.delete('progress');
+      history.replaceState(history.state, '', url);
+    }
+    const requested = Number(url.searchParams.get('module'));
+    if (data.modules.some(mod => mod.id === requested)) openModule(requested, true);
   });
 })();

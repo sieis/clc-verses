@@ -1,0 +1,11 @@
+{
+  "name": "clc-verses-browser-checks",
+  "private": true,
+  "scripts": {
+    "test": "node audit.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1"
+  }
+}
