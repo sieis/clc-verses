@@ -103,10 +103,10 @@
       }
       pill.querySelector('.pill-ring-fill')
         .setAttribute('stroke-dashoffset', String(RING_C * (1 - s.done / s.total)));
-      pill.querySelector('.pill-level').textContent = `Lv ${s.level}`;
+      pill.querySelector('.pill-level').textContent = `Level ${s.level}`;
       pill.querySelector('.pill-count').textContent = `${s.done}/${s.total}`;
-      pill.setAttribute('aria-label', `Level ${s.level}. ${s.done} of ${s.total} verses memorized.`);
-      pill.title = `Level ${s.level} · ${s.done} of ${s.total} verses memorized`;
+      pill.setAttribute('aria-label', `Level ${s.level}. ${s.done} of ${s.total} passages memorized.`);
+      pill.title = `Level ${s.level} · ${s.done} of ${s.total} passages memorized`;
     });
   }
 
@@ -146,7 +146,7 @@
     if (c.external || c.cleared || !c.on || c.after.level <= c.before.level) return;
     const { mod } = verseIndex.get(c.id);
     if (c.after.level === c.after.maxLevel) {
-      toast(`Level ${c.after.level}: every module done`, `All ${c.after.total} verses memorized.`, mod.color);
+      toast(`Level ${c.after.level}: every module done`, `All ${c.after.total} passages memorized.`, mod.color);
     } else {
       toast(`Level ${c.after.level}`, `Module ${pad(mod.id)} complete: ${mod.name}`, mod.color);
     }

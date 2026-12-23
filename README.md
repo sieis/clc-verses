@@ -7,39 +7,36 @@ Memory Verses for CLC All-In Groups
 [![Netlify Status](https://api.netlify.com/api/v1/badges/cf36e717-6f83-4b8b-8197-926e6919d1ab/deploy-status)](https://app.netlify.com/sites/clc-verses/deploys)
 
 
-## Description
+[Christ Led Communities](https://www.clchq.org/) groups can practice all 49 Scripture passages in the two-year All-In curriculum. The site is static HTML, CSS, and JavaScript. It needs no build step or backend.
 
-This project is a flashcard companion for the [Christ Led Communities'](https://www.clchq.org/) (CLC) 2-Year All-In Curriculum. It displays the memory verses from each module of the curriculum so members can review and memorize them, with support for two Bible translations (NIV and ESV).
+## How to practice
 
-## Features
+1. Open the [home page](https://clc-verses.netlify.app/). Choose **Start memorizing**, follow a module link, or watch the tutorial under **How it works**.
+2. In the [Verse Library](https://clc-verses.netlify.app/app/), choose one of the 12 modules or **All Passages**. Select NIV or ESV. The translation follows you to the quiz.
+3. Say the passage from memory. Open a card for a five-word hint or choose **Show passage** for the full text. **Inline** expands a card in place. **Pop up** lets you use the arrow keys to move between cards.
+4. Check off a passage on its card or choose **Mark memorized** in the pop-up or quiz result. Each finished module earns a level. Select your level in the header to see progress and the next milestone.
+5. Select **Quiz** to open the [Verse Wheel](https://clc-verses.netlify.app/verse-wheel/). Tap **Spin** or the wheel to get a prompt. **No Repeats** works through the current set before starting over. **True Random** allows consecutive repeats. A spin takes one or three seconds.
 
-- **Home** (`/`): A landing page with the title, tagline, a **Start memorizing** button, and a tutorial video. The verse app itself lives at `/app/`.
-- **Module View**: Verses are organized into 12 color-coded modules matching the All-In curriculum. Click a module card to open its verse set.
-- **All Verses View**: A flat list of every verse across all modules, with each card labeled by module.
-- **Quiz** (`/verse-wheel/`): A wheel-of-fortune style spinner that cycles through every reference before landing on one. The pick appears full screen until dismissed, with a **Show hint** button (first five words) and a **Show verse** button (full text in the current translation). Choose a spin time (1 or 3 seconds, default 1) and **No Repeats** (the default) or **True Random** (no verse comes up twice until all have been seen), and a session tracker shows which verses were picked and how many times. Session data lives in `sessionStorage`, so it survives leaving the page but resets when the tab closes.
-- **Memorized Progress**: Check off a verse once you can say it from memory (on the card, or with **Mark memorized** in the pop-up and on the wheel result). Each module card shows its count, and finishing every verse in a module earns a level (Level 0 to 12). The level pill in the header shows where you stand; on the app page, tap it to open or close the full progress card. Progress is honor-system and saved in this browser only (`localStorage`, key `clc-progress-v1`), keyed by the stable verse ids in `data.js` so it can sync to an account later. The level rule lives in `stats()` in `progress.js`.
-- **Wheel quick sets**: On the Quiz, **Not memorized yet** and **Memorized only** load just those verses onto the wheel.
-- **Translation Toggle**: Switch between NIV and ESV on any screen — the active translation persists as you navigate.
-- **Accordion Verse Cards**: Click a verse reference to expand it and read the full text; clicking another card collapses the previous one.
-- **Responsive Design**: Works on both desktop and mobile devices.
-- **Smooth Transitions**: Uses the View Transitions API where supported, with a FLIP/fade fallback for other browsers.
+Choose **All**, **Memorized**, or **Not memorized** to set up the wheel. Select modules to add or remove groups of passages. In **Verse Tracker**, use × to remove a single passage and + to bring it back from **Removed passages**. The wheel always keeps at least one passage.
 
-## Technologies Used
+## Progress and settings
 
-- **HTML** — page structure
-- **CSS** — styling and responsive layout
-- **JavaScript** — rendering, module navigation, translation switching, and animations
-- **data.js** — all verse data and translation text stored as a plain JS object
+Progress stays in this browser under `clc-progress-v1`, keyed by stable passage IDs in `data.js`. Level calculations live in `progress.js`. Saved theme, translation, display, and wheel selections carry across visits. The default theme follows the device.
 
-## How to Use
+**Reset session** clears quiz counts and the current round. Session data lives in `sessionStorage` and expires when the tab closes. **Reset progress** clears memorized marks. Both actions need a second tap within 3.5 seconds.
 
-1. **Open the application** at [https://clc-verses.netlify.app/](https://clc-verses.netlify.app/) and press **Start memorizing**.
-2. **Choose a view**: Use the **Modules / All Verses** toggle to browse by module or see every verse at once.
-3. **Select a translation**: Click **NIV** or **ESV** to switch Bible versions.
-4. **Open a module**: In Modules view, click any module card to open its verse list.
-5. **Read a verse**: Click a verse reference card to expand it and reveal the full text. Click again (or click another card) to collapse it.
-6. **Go back**: Use the **← All Modules** button to return to the module grid.
-7. **Spin for a verse**: Click **Quiz** next to the view toggle, press **Spin**, and use **Show hint** or **Show verse** if you need a nudge. Use **← Verses** to return.
+## Design and testing
+
+Read the [CLC design notes](design.md) before changing the artwork, palette, or practice screens.
+
+Serve the repository root locally with `python3 -m http.server 3210 --bind 127.0.0.1`. To run the optional Chromium checks in another shell with Node 22, use
+
+```sh
+npm --prefix test ci
+npm --prefix test test
+```
+
+Set `CHROME_PATH` to your Chromium executable if it differs from `/usr/bin/chromium`. Set `BASE_URL` if the local server uses another port. The checks use fresh browser storage and cover both themes, desktop and touch layouts, keyboard navigation, passage practice, wheel editing, reset contrast, and automated accessibility checks.
 
 ## Live Site
 
