@@ -87,9 +87,18 @@ async function practice(width, colorScheme) {
   assert.equal(await labels.first().textContent(), "01 A Man After God's Own Heart");
   assert.equal(await labels.last().textContent(), '12 Engaging Your Culture');
   await page.locator('.all-scene .verse-head').first().click();
+  assert.equal(await page.getAttribute('dialog [data-tr="ESV"]', 'aria-pressed'), 'true');
   await page.click('dialog [data-reveal="verse"]');
+  await page.click('dialog [data-tr="NIV"]');
+  assert.match(await page.locator('dialog .hint-text').innerText(), /range throughout/);
+  assert.equal(await page.locator('dialog .hint-label').innerText(), 'Full passage · NIV');
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('.result-ref').innerText(), 'Deuteronomy 4:29');
+  await page.click('dialog [data-reveal="hint"]');
+  assert.match(await page.locator('dialog .hint-text').innerText(), /^But if from there you/);
+  await page.click('dialog [data-tr="ESV"]');
+  assert.match(await page.locator('dialog .hint-text').innerText(), /^But from there you will/);
+  await checkPage(page);
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog', { state: 'hidden' });
 

@@ -137,11 +137,15 @@
     <div class="result-top"></div>
     <div class="result-body">
       <div class="result-eyebrow"></div>
-      <div class="result-refrow">
-        <h2 class="result-ref" id="result-ref"></h2>
+      <h2 class="result-ref" id="result-ref"></h2>
+      <div class="pop-controls">
         <div class="reveal-btns">
           <button type="button" class="hint-btn" data-reveal="hint" aria-expanded="false" aria-controls="result-hint">Show hint</button>
           <button type="button" class="hint-btn" data-reveal="verse" aria-expanded="false" aria-controls="result-hint">Show passage</button>
+        </div>
+        <div class="translation-toggle" role="group" aria-label="Bible translation">
+          <button type="button" data-tr="NIV" aria-pressed="true">NIV</button>
+          <button type="button" data-tr="ESV" aria-pressed="false">ESV</button>
         </div>
       </div>
       <div class="hint" id="result-hint" inert>

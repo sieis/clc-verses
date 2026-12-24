@@ -550,11 +550,15 @@ footer {
   color: var(--primary);
   margin-bottom: var(--sp-xs);
 }
-.result-refrow {
+.result-refrow, .pop-controls {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sp-xs) var(--sp-sm);
+}
+.pop-controls {
+  margin-top: var(--sp-xs);
+  justify-content: space-between;
 }
 .result-ref {
   font-family: var(--serif);
