@@ -45,7 +45,8 @@
     const full = mode === 'verse';
     const tr = document.body.dataset.translation;
     const text = popupVerse.text[tr];
-    hint.querySelector('.hint-label').textContent = full ? `Full passage · ${tr}` : 'First five words';
+    const label = full ? `Full passage · ${tr}` : 'First five words';
+    hint.querySelector('.hint-label').textContent = open ? label : '';
     hint.querySelector('.hint-text').textContent = open ? (full ? text : firstWords(text)) : '';
     hint.classList.toggle('is-open', open);
     hint.classList.toggle('is-verse', full);
@@ -54,10 +55,9 @@
   popup.row.querySelector('.hint-btn').setAttribute('aria-controls', hint.id);
   hint.before(popup.row);
 
-  // Library navigation keeps the current mode. Each quiz result starts hidden.
-  function showPopupVerse(verse, mode) {
+  function showPopupVerse(verse) {
     popupVerse = verse;
-    popup.update(mode);
+    popup.update('hidden');
   }
 
   function setTranslation(tr) {

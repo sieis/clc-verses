@@ -345,7 +345,7 @@
       times === 1 ? 'First time this session.' : `Selected ${times} times this session.`;
     shown = v;
     progress.syncToggle(memToggle, v.vid);
-    window.clcPassage.showPopupVerse(v, 'hidden');
+    window.clcPassage.showPopupVerse(v);
 
     dlg.showModal();
     void dlg.offsetWidth;               // commit the start state so the transition runs

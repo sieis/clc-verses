@@ -13,7 +13,7 @@ Memory Verses for CLC All-In Groups
 
 1. Open the [home page](https://clc-verses.netlify.app/). Choose **Start memorizing**, follow a module link, or watch the tutorial under **How it works**.
 2. In the [Verse Library](https://clc-verses.netlify.app/app/), choose one of the 12 modules or **All Passages**. You can switch between NIV and ESV on any card or in the toolbar. The translation follows you to the quiz.
-3. Say the passage from memory. Open a card for a five-word hint. Use **Show passage** and **Show hint** to switch between the full text and the hint. **Inline** expands a card in place. **Pop up** lets you use the arrow keys to move between cards.
+3. Say the passage from memory. **Inline** cards open with a five-word hint. In **Pop up** mode, each passage stays hidden until you select **Show hint**. Use **Show passage** to see the full text and **Show hint** to return to the hint. The arrow keys move between pop-up cards.
 4. Check off a passage on its card or choose **Mark memorized** in the pop-up or quiz result. Each finished module earns a level. Select your level in the header to see progress and the next milestone.
 5. Select **Quiz** to open the [Verse Wheel](https://clc-verses.netlify.app/verse-wheel/). Tap **Spin** or the wheel to get a prompt. The text stays hidden until you select **Show hint**, even if you change translations. **No Repeats** works through the current set before starting over. **True Random** allows consecutive repeats. A spin takes one or three seconds.
 

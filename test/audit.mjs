@@ -32,6 +32,12 @@ async function checkControls(card, label) {
   }), 'Passage and translation controls fit on one line');
 }
 
+async function checkHiddenPassage(dialog) {
+  await checkControls(dialog, 'Show hint');
+  assert.equal(await dialog.locator('.hint-text').textContent(), '');
+  await dialog.locator('.hint').waitFor({ state: 'hidden' });
+}
+
 async function confirmReset(page, selector, touch) {
   const reset = page.locator(selector);
   if (touch) await reset.tap();
@@ -110,6 +116,9 @@ async function practice(width, colorScheme) {
   await page.locator('.all-scene .verse-head').first().click();
   assert.equal(await page.getAttribute('dialog [data-tr="ESV"]', 'aria-pressed'), 'true');
   const dialog = page.locator('dialog.result');
+  await checkHiddenPassage(dialog);
+  await dialog.locator('.hint-btn').click();
+  assert.equal(await dialog.locator('.hint-text').innerText(), 'For the eyes of the…');
   await checkControls(dialog, 'Show passage');
   await dialog.locator('.hint-btn').click();
   await page.click('dialog [data-tr="NIV"]');
@@ -117,12 +126,16 @@ async function practice(width, colorScheme) {
   assert.equal(await page.locator('dialog .hint-label').innerText(), 'Full passage · NIV');
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('.result-ref').innerText(), 'Deuteronomy 4:29');
-  await checkControls(dialog, 'Show hint');
+  await checkHiddenPassage(dialog);
   await dialog.locator('.hint-btn').click();
   assert.match(await page.locator('dialog .hint-text').innerText(), /^But if from there you/);
   await page.click('dialog [data-tr="ESV"]');
   assert.match(await page.locator('dialog .hint-text').innerText(), /^But from there you will/);
   await checkPage(page);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog', { state: 'hidden' });
+  await page.locator('.all-scene .verse-head').nth(1).click();
+  await checkHiddenPassage(dialog);
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog', { state: 'hidden' });
 
@@ -134,10 +147,8 @@ async function practice(width, colorScheme) {
   assert.equal(await page.locator('.chip:not(.is-off)').count(), 1);
   await page.click('.spin-btn');
   await dialog.waitFor();
-  await checkControls(dialog, 'Show hint');
   await dialog.locator('[data-tr="NIV"]').click();
-  assert.equal(await dialog.locator('.hint-text').textContent(), '');
-  assert.equal(await dialog.locator('.hint').isVisible(), false);
+  await checkHiddenPassage(dialog);
   await dialog.locator('.hint-btn').click();
   assert.equal(await dialog.locator('.hint-text').innerText(), 'For the eyes of the…');
   await checkPage(page);
