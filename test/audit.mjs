@@ -83,6 +83,9 @@ async function practice(width, colorScheme) {
   await page.click('.grid-scene [data-view="all"]');
   await page.click('.all-scene [data-display="popup"]');
   assert.equal(await page.locator('.all-scene .verse-head').count(), 49);
+  const labels = page.locator('.all-scene .verse-card-module');
+  assert.equal(await labels.first().textContent(), "01 A Man After God's Own Heart");
+  assert.equal(await labels.last().textContent(), '12 Engaging Your Culture');
   await page.locator('.all-scene .verse-head').first().click();
   await page.click('dialog [data-reveal="verse"]');
   await page.keyboard.press('ArrowRight');
