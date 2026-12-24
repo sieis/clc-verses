@@ -276,7 +276,7 @@
     allSeq = data.modules.flatMap(mod => panelSeq(mod));
     let n = 0;
     data.modules.forEach((mod) => {
-      const moduleLabel = `Module ${String(mod.id).padStart(2, '0')}`;
+      const moduleLabel = `${pad2(mod.id)} ${mod.name}`;
       mod.verses.forEach((v) => {
         grid.appendChild(renderVerseCard(v, { accent: mod.color, moduleLabel, seq: allSeq, index: n++ }));
       });
