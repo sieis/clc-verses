@@ -7,12 +7,10 @@
 
   const SESSION_KEY = 'clc-wheel-session-v1';
   const EXCLUDED_KEY = 'clc-wheel-excluded-v1';
-  const TRANSLATION_KEY = 'clc-translation';
   /* Spin-time options: duration -> full turns before landing (fewer turns at
      shorter times so it stays readable, but always enough to pass every slice). */
   const SPEEDS = { 1000: [2, 3], 3000: [3, 5] };
   const DEFAULT_MS = 1000;
-  const HINT_WORDS = 5;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const progress = window.clcProgress;
 
@@ -43,7 +41,6 @@
 
   /* ===== STATE ===== */
   const state = {
-    translation: 'NIV',
     mode: 'norepeat',      // 'random' | 'norepeat'
     spinMs: DEFAULT_MS,    // 1000 | 3000
     counts: {},            // verse id -> times selected this session
@@ -124,8 +121,6 @@
   const sectionNote = $('.section-note');
   const live = $('#live');
   const dlg = $('.result');
-  const revealBtns = dlg.querySelectorAll('[data-reveal]');
-  const hintEl = $('.hint', dlg);
   const memToggle = $('.mem-toggle', dlg);
   let shown = null;                    // verse currently in the result card
 
@@ -339,31 +334,6 @@
   }
 
   /* ===== RESULT DIALOG ===== */
-  function firstWords(text, n) {
-    const words = text.trim().split(/\s+/);
-    return words.slice(0, n).join(' ') + (words.length > n ? '…' : '');
-  }
-
-  /* One reveal panel, two contents: the first five words, or the whole verse.
-     Pressing the active button again hides it. */
-  function setReveal(mode) {
-    const open = mode === 'hint' || mode === 'verse';
-    if (open && shown) {
-      const text = shown.text[state.translation];
-      $('.hint-label', dlg).textContent =
-        mode === 'hint' ? 'First five words' : `Full passage · ${state.translation}`;
-      $('.hint-text', dlg).textContent = mode === 'hint' ? firstWords(text, HINT_WORDS) : text;
-    }
-    hintEl.classList.toggle('is-open', open);
-    hintEl.classList.toggle('is-verse', mode === 'verse');
-    hintEl.inert = !open;
-    revealBtns.forEach((btn) => {
-      const on = btn.dataset.reveal === mode;
-      btn.setAttribute('aria-expanded', String(on));
-      btn.textContent = `${on ? 'Hide' : 'Show'} ${btn.dataset.reveal === 'verse' ? 'passage' : 'hint'}`;
-    });
-  }
-
   function showResult(v) {
     if (dlg.open) return;
     const times = state.counts[v.id] || 1;
@@ -375,7 +345,7 @@
       times === 1 ? 'First time this session.' : `Selected ${times} times this session.`;
     shown = v;
     progress.syncToggle(memToggle, v.vid);
-    setReveal(null);
+    window.clcPassage.showPopupVerse(v, 'hidden');
 
     dlg.showModal();
     void dlg.offsetWidth;               // commit the start state so the transition runs
@@ -397,10 +367,6 @@
   }
 
   memToggle.addEventListener('click', () => { if (shown) progress.toggle(shown.vid); });
-  revealBtns.forEach((btn) => btn.addEventListener('click', () => {
-    const active = btn.getAttribute('aria-expanded') === 'true';
-    setReveal(active ? null : btn.dataset.reveal);
-  }));
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) dismiss(false);                       // backdrop
     const act = e.target.closest('[data-act]');
@@ -615,37 +581,17 @@
     saveSession();
   }
 
-  function setTranslation(tr) {
-    state.translation = tr;
-    document.body.dataset.translation = tr;
-    document.querySelectorAll('.translation-toggle button').forEach((btn) => {
-      const active = btn.dataset.tr === tr;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    const attr = $('[data-attribution]');
-    if (attr) attr.textContent = data.attributions[tr];
-    try { localStorage.setItem(TRANSLATION_KEY, tr); } catch (e) { /* ignore */ }
-  }
-
   /* ===== INIT ===== */
   document.addEventListener('DOMContentLoaded', () => {
     loadSession();
     loadExcluded();
     applyWheelSet();
-    try {
-      const tr = localStorage.getItem(TRANSLATION_KEY);
-      if (tr === 'NIV' || tr === 'ESV') state.translation = tr;
-    } catch (e) { /* ignore */ }
 
     buildTracker();
     buildSections();
-    setTranslation(state.translation);
     setMode(state.mode);
     setSpinMs(state.spinMs);
 
-    document.querySelectorAll('.translation-toggle button')
-      .forEach((btn) => btn.addEventListener('click', () => setTranslation(btn.dataset.tr)));
     document.querySelectorAll('.mode-toggle button')
       .forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
     document.querySelectorAll('.speed-toggle button')

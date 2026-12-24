@@ -6,13 +6,12 @@
   }
 
   const progress = window.clcProgress;
+  const passage = window.clcPassage;
   const VT_SOURCE_CLASS = 'is-vt-source';
   const VT_SUPPORTED = typeof document.startViewTransition === 'function';
 
   const state = {
-    translation: 'NIV',
     display: 'inline',   // 'inline' | 'popup'
-    reveal: 'hint',      // 'hint' | 'verse' | 'none' (shared by inline cards and the popup)
     view: 'modules',
     activeModule: null,
     isAnimating: false
@@ -166,10 +165,7 @@
           }, '→')
         ]),
         el('div', { class: 'toolbar-toggles' }, [
-          el('div', { class: 'translation-toggle', role: 'group', 'aria-label': 'Bible translation' }, [
-            el('button', { type: 'button', dataset: { tr: 'NIV' } }, 'NIV'),
-            el('button', { type: 'button', dataset: { tr: 'ESV' } }, 'ESV')
-          ]),
+          passage.translationToggle(),
           el('div', { class: 'display-toggle', role: 'group', 'aria-label': 'Verse display' }, [
             el('button', { type: 'button', dataset: { display: 'inline' } }, 'Inline'),
             el('button', { type: 'button', dataset: { display: 'popup' } }, 'Pop up')
@@ -193,40 +189,16 @@
 
     container.appendChild(panel);
     syncPanelProgress();
-    bindTranslationButtons(panel);
     bindDisplayButtons(panel);
-    setTranslation(state.translation);
     setDisplay(state.display);
     setModuleUrl(moduleId);
     return panel;
   }
 
-  function firstWords(text, n) {
-    const words = text.trim().split(/\s+/);
-    return words.slice(0, n).join(' ') + (words.length > n ? '…' : '');
-  }
-  const HINT_WORDS = 5;
-
   function panelSeq(mod) {
     return mod.verses.map(v => ({ verse: v, mod }));
   }
   let allSeq = null;
-
-  /* Inline cards: the first words are always showing; one button swaps in the
-     full verse and back. Each card keeps its own state. */
-  function verseToggleButton(card) {
-    const btn = el('button', {
-      class: 'hint-btn',
-      type: 'button',
-      'aria-pressed': 'false'
-    }, 'Show passage');
-    btn.addEventListener('click', () => {
-      const full = card.classList.toggle('is-full');
-      btn.setAttribute('aria-pressed', String(full));
-      btn.textContent = full ? 'Show hint' : 'Show passage';
-    });
-    return btn;
-  }
 
   function renderVerseCard(verse, opts = {}) {
     const refChildren = opts.moduleLabel
@@ -250,9 +222,9 @@
     const card = el('div', attrs);
     const text = el('div', { class: 'verse-text-inner', inert: '' }, [
       el('div', { class: 'verse-text' }, [
-        el('div', { class: 'reveal-btns' }, [verseToggleButton(card)]),
+        passage.inlineControls(card),
         el('p', { class: 'verse-body' }, ['NIV', 'ESV'].flatMap(tr => [
-          el('span', { class: `${tr.toLowerCase()} h` }, firstWords(verse.text[tr], HINT_WORDS)),
+          el('span', { class: `${tr.toLowerCase()} h` }, passage.firstWords(verse.text[tr])),
           el('span', { class: `${tr.toLowerCase()} f` }, verse.text[tr])
         ]))
       ])
@@ -282,7 +254,6 @@
       });
     });
     setDisplay(state.display);
-    syncReveal();
   }
 
   /* ===== MODULE OPEN / CLOSE =====
@@ -471,21 +442,6 @@
     card.querySelector('.verse-text-inner').inert = true;
   }
 
-  /* ===== REVEAL (hint / verse / hidden) ===== */
-  function setReveal(mode) {
-    state.reveal = mode;
-    syncReveal();
-  }
-
-  function syncReveal() {
-    dlg.querySelectorAll('.hint-btn[data-reveal]').forEach(btn => {
-      const on = btn.dataset.reveal === state.reveal;
-      btn.setAttribute('aria-expanded', String(on));
-      btn.textContent = `${on ? 'Hide' : 'Show'} ${btn.dataset.reveal === 'verse' ? 'passage' : 'hint'}`;
-    });
-    fillPopupText();
-  }
-
   /* ===== DISPLAY MODE (inline / popup) ===== */
   function setDisplay(mode) {
     state.display = mode;
@@ -541,23 +497,7 @@
     dlg.querySelector('[data-step="-1"]').disabled = pop.i === 0;
     dlg.querySelector('[data-step="1"]').disabled = pop.i === pop.seq.length - 1;
     progress.syncToggle(memToggle, verse.id);
-    fillPopupText();
-  }
-
-  function fillPopupText() {
-    if (!pop.seq) return;
-    const hint = dlg.querySelector('.hint');
-    const open = state.reveal !== 'none';
-    if (open) {
-      const text = pop.seq[pop.i].verse.text[state.translation];
-      dlg.querySelector('.hint-label').textContent =
-        state.reveal === 'hint' ? 'First five words' : `Full passage · ${state.translation}`;
-      dlg.querySelector('.hint-text').textContent =
-        state.reveal === 'hint' ? firstWords(text, HINT_WORDS) : text;
-    }
-    hint.classList.toggle('is-open', open);
-    hint.classList.toggle('is-verse', state.reveal === 'verse');
-    hint.inert = !open;
+    passage.showPopupVerse(verse);
   }
 
   function stepPopup(d) {
@@ -594,39 +534,6 @@
   memToggle.addEventListener('click', () => {
     if (memToggle.dataset.memId) progress.toggle(memToggle.dataset.memId);
   });
-  dlg.querySelectorAll('.hint-btn').forEach(btn => btn.addEventListener('click',
-    () => setReveal(state.reveal === btn.dataset.reveal ? 'none' : btn.dataset.reveal)));
-
-  /* ===== TRANSLATION TOGGLE ===== */
-  function setTranslation(tr) {
-    state.translation = tr;
-    document.body.dataset.translation = tr;
-    try { localStorage.setItem('clc-translation', tr); } catch (e) { /* ignore */ }
-
-    document.querySelectorAll('.translation-toggle button').forEach(btn => {
-      const active = btn.dataset.tr === tr;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-
-    fillPopupText();
-    const attr = document.querySelector('[data-attribution]');
-    if (attr) attr.textContent = data.attributions[tr];
-  }
-
-  /* Idempotent — won't double-bind if called repeatedly on the same root. */
-  function bindTranslationButtons(root = document) {
-    root.querySelectorAll('.translation-toggle button').forEach(btn => {
-      if (btn.dataset.bound === '1') return;
-      btn.dataset.bound = '1';
-      btn.addEventListener('click', () => setTranslation(btn.dataset.tr));
-    });
-  }
-
-  function initTranslationToggle() {
-    bindTranslationButtons();
-    setTranslation(state.translation);
-  }
 
   /* ===== PROGRESS ===== */
   function syncPanelProgress() {
@@ -755,11 +662,6 @@
 
   /* ===== INIT ===== */
   document.addEventListener('DOMContentLoaded', () => {
-    /* Same key the Quiz page uses, so the choice follows you between pages. */
-    try {
-      const saved = localStorage.getItem('clc-translation');
-      if (saved === 'NIV' || saved === 'ESV') state.translation = saved;
-    } catch (e) { /* ignore */ }
     try {
       const d = localStorage.getItem('clc-display');
       if (d === 'inline' || d === 'popup') state.display = d;
@@ -767,10 +669,8 @@
     renderGrid();
     renderProgressCard();
     initDrawer();
-    initTranslationToggle();
     bindDisplayButtons();
     setDisplay(state.display);
-    syncReveal();
     initViewToggle();
     const url = new URL(location.href);
     if (url.searchParams.get('progress') === 'open') {
