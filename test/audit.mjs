@@ -22,6 +22,22 @@ async function checkPage(page) {
   if (issues.length) errors.push([page.url(), issues]);
 }
 
+async function checkControls(card, label) {
+  const row = card.locator('.verse-controls');
+  assert.equal(await row.locator('.hint-btn').innerText(), label);
+  assert.equal(await row.locator('[data-tr]').count(), 2);
+  assert.ok(await row.evaluate(el => {
+    const [reveal, translation] = el.children;
+    return reveal.offsetTop === translation.offsetTop && el.scrollWidth <= el.clientWidth;
+  }), 'Passage and translation controls fit on one line');
+}
+
+async function checkHiddenPassage(dialog) {
+  await checkControls(dialog, 'Show hint');
+  assert.equal(await dialog.locator('.hint-text').textContent(), '');
+  await dialog.locator('.hint').waitFor({ state: 'hidden' });
+}
+
 async function confirmReset(page, selector, touch) {
   const reset = page.locator(selector);
   if (touch) await reset.tap();
@@ -70,9 +86,14 @@ async function practice(width, colorScheme) {
   assert.equal(await page.locator('.panel-title').innerText().then(t => t.toLowerCase()), "a man after god's own heart");
   await page.locator('.verse-head').first().click();
   assert.match(await page.locator('.verse-card.is-open .verse-body').innerText(), /For the eyes of the/);
-  await page.click('.panel [data-tr="ESV"]');
-  await page.click('.verse-card.is-open .hint-btn');
-  assert.match(await page.locator('.verse-card.is-open .verse-body').innerText(), /run to and fro/);
+  const inline = page.locator('.verse-card.is-open');
+  await checkControls(inline, 'Show passage');
+  await inline.locator('.hint-btn').click();
+  assert.match(await inline.locator('.verse-body').innerText(), /range throughout/);
+  await inline.locator('[data-tr="ESV"]').click();
+  assert.match(await inline.locator('.verse-body').innerText(), /run to and fro/);
+  assert.equal(await page.getAttribute('.panel-toolbar [data-tr="ESV"]', 'aria-pressed'), 'true');
+  await checkControls(inline, 'Show hint');
   await page.locator('.mem-btn').first().click();
   await page.click('.nav-next');
   await page.waitForURL('**/?module=2');
@@ -81,15 +102,40 @@ async function practice(width, colorScheme) {
   await checkPage(page);
   assert.equal(await page.locator('.module-card').count(), 12);
   await page.click('.grid-scene [data-view="all"]');
+  await page.locator('.all-scene .verse-head').nth(1).click();
+  assert.equal(await inline.locator('[data-tr="ESV"]').getAttribute('aria-pressed'), 'true');
+  await inline.locator('[data-tr="NIV"]').click();
+  assert.match(await inline.locator('.verse-body').innerText(), /^But if from there you/);
+  await page.click('.all-scene .header-controls [data-tr="ESV"]');
+  assert.match(await inline.locator('.verse-body').innerText(), /^But from there you will/);
   await page.click('.all-scene [data-display="popup"]');
   assert.equal(await page.locator('.all-scene .verse-head').count(), 49);
   const labels = page.locator('.all-scene .verse-card-module');
   assert.equal(await labels.first().textContent(), "01 A Man After God's Own Heart");
   assert.equal(await labels.last().textContent(), '12 Engaging Your Culture');
   await page.locator('.all-scene .verse-head').first().click();
-  await page.click('dialog [data-reveal="verse"]');
+  assert.equal(await page.getAttribute('dialog [data-tr="ESV"]', 'aria-pressed'), 'true');
+  const dialog = page.locator('dialog.result');
+  await checkHiddenPassage(dialog);
+  await dialog.locator('.hint-btn').click();
+  assert.equal(await dialog.locator('.hint-text').innerText(), 'For the eyes of the…');
+  await checkControls(dialog, 'Show passage');
+  await dialog.locator('.hint-btn').click();
+  await page.click('dialog [data-tr="NIV"]');
+  assert.match(await page.locator('dialog .hint-text').innerText(), /range throughout/);
+  assert.equal(await page.locator('dialog .hint-label').innerText(), 'Full passage · NIV');
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('.result-ref').innerText(), 'Deuteronomy 4:29');
+  await checkHiddenPassage(dialog);
+  await dialog.locator('.hint-btn').click();
+  assert.match(await page.locator('dialog .hint-text').innerText(), /^But if from there you/);
+  await page.click('dialog [data-tr="ESV"]');
+  assert.match(await page.locator('dialog .hint-text').innerText(), /^But from there you will/);
+  await checkPage(page);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog', { state: 'hidden' });
+  await page.locator('.all-scene .verse-head').nth(1).click();
+  await checkHiddenPassage(dialog);
   await page.keyboard.press('Escape');
   await page.waitForSelector('dialog', { state: 'hidden' });
 
@@ -100,10 +146,19 @@ async function practice(width, colorScheme) {
   await page.click('[data-set="memorized"]');
   assert.equal(await page.locator('.chip:not(.is-off)').count(), 1);
   await page.click('.spin-btn');
-  await page.click('dialog [data-reveal="hint"]');
+  await dialog.waitFor();
+  await dialog.locator('[data-tr="NIV"]').click();
+  await checkHiddenPassage(dialog);
+  await dialog.locator('.hint-btn').click();
+  assert.equal(await dialog.locator('.hint-text').innerText(), 'For the eyes of the…');
   await checkPage(page);
-  await page.click('dialog [data-reveal="verse"]');
-  assert.match(await page.locator('.hint-text').innerText(), /run to and fro/);
+  await checkControls(dialog, 'Show passage');
+  await dialog.locator('.hint-btn').click();
+  assert.match(await dialog.locator('.hint-text').innerText(), /range throughout/);
+  await dialog.locator('[data-tr="ESV"]').click();
+  assert.match(await dialog.locator('.hint-text').innerText(), /run to and fro/);
+  await dialog.locator('.hint-btn').click();
+  assert.equal(await dialog.locator('.hint-text').innerText(), 'For the eyes of the…');
   await page.click('[data-act="dismiss"]');
   await page.click('[data-set="all"]');
   await page.locator('.chip-remove').first().click();

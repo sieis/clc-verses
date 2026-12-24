@@ -443,10 +443,18 @@ h1 span { color: var(--red); }
   gap: var(--sp-xs);
   margin-inline: var(--sp-sm);
 }
-.verse-text .reveal-btns {
+.verse-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-xxs);
+}
+.verse-controls .hint-btn { min-width: 8.5em; text-align: center; }
+.verse-text .verse-controls {
   padding-top: 1rem;
   border-top: 1px solid var(--hairline);
 }
+.verse-text .hint-btn,
+.verse-text .translation-toggle button { padding: 8px; font-size: 13px; }
 .verse-body {
   padding-bottom: 1.25rem;
   font-family: var(--serif);
@@ -550,12 +558,7 @@ footer {
   color: var(--primary);
   margin-bottom: var(--sp-xs);
 }
-.result-refrow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sp-xs) var(--sp-sm);
-}
+.result-body .verse-controls { margin-top: var(--sp-xs); }
 .result-ref {
   font-family: var(--serif);
   font-size: clamp(30px, 6vw, 44px);
@@ -563,7 +566,6 @@ footer {
   line-height: 1.1;
   letter-spacing: -0.4px;
 }
-.reveal-btns { display: flex; flex-wrap: wrap; gap: var(--sp-xxs); }
 .hint-btn {
   padding: 10px 18px;
   font-size: 14px;
@@ -575,7 +577,6 @@ footer {
   box-shadow: var(--shadow-sm);
 }
 .hint-btn:hover { border-color: var(--primary); color: var(--primary); }
-.hint-btn[aria-expanded="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: none; }
 
 .hint {
   display: grid;
@@ -1161,5 +1162,3 @@ button.progress-pill[aria-expanded="true"] { border-color: var(--primary); }
   ::view-transition-old(*),
   ::view-transition-new(*) { animation: none !important; }
 }
-
-.verse-text .hint-btn { padding: 8px 12px; font-size: 13px; }

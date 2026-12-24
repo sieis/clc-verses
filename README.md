@@ -12,10 +12,10 @@ Memory Verses for CLC All-In Groups
 ## How to practice
 
 1. Open the [home page](https://clc-verses.netlify.app/). Choose **Start memorizing**, follow a module link, or watch the tutorial under **How it works**.
-2. In the [Verse Library](https://clc-verses.netlify.app/app/), choose one of the 12 modules or **All Passages**. Select NIV or ESV. The translation follows you to the quiz.
-3. Say the passage from memory. Open a card for a five-word hint or choose **Show passage** for the full text. **Inline** expands a card in place. **Pop up** lets you use the arrow keys to move between cards.
+2. In the [Verse Library](https://clc-verses.netlify.app/app/), choose one of the 12 modules or **All Passages**. You can switch between NIV and ESV on any card or in the toolbar. The translation follows you to the quiz.
+3. Say the passage from memory. **Inline** cards open with a five-word hint. In **Pop up** mode, each passage stays hidden until you select **Show hint**. Use **Show passage** to see the full text and **Show hint** to return to the hint. The arrow keys move between pop-up cards.
 4. Check off a passage on its card or choose **Mark memorized** in the pop-up or quiz result. Each finished module earns a level. Select your level in the header to see progress and the next milestone.
-5. Select **Quiz** to open the [Verse Wheel](https://clc-verses.netlify.app/verse-wheel/). Tap **Spin** or the wheel to get a prompt. **No Repeats** works through the current set before starting over. **True Random** allows consecutive repeats. A spin takes one or three seconds.
+5. Select **Quiz** to open the [Verse Wheel](https://clc-verses.netlify.app/verse-wheel/). Tap **Spin** or the wheel to get a prompt. The text stays hidden until you select **Show hint**, even if you change translations. **No Repeats** works through the current set before starting over. **True Random** allows consecutive repeats. A spin takes one or three seconds.
 
 Choose **All**, **Memorized**, or **Not memorized** to set up the wheel. Select modules to add or remove groups of passages. In **Verse Tracker**, use × to remove a single passage and + to bring it back from **Removed passages**. The wheel always keeps at least one passage.
 
