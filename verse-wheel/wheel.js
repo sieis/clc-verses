@@ -7,10 +7,8 @@
 
   const SESSION_KEY = 'clc-wheel-session-v1';
   const EXCLUDED_KEY = 'clc-wheel-excluded-v1';
-  /* Spin-time options: duration -> full turns before landing (fewer turns at
-     shorter times so it stays readable, but always enough to pass every slice). */
-  const SPEEDS = { 1000: [2, 3], 3000: [3, 5] };
-  const DEFAULT_MS = 1000;
+  const SPIN_MS = 1000;
+  const SPIN_TURNS = [2, 3];  // full turns before landing: readable, but passes every slice
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const progress = window.clcProgress;
 
@@ -42,7 +40,6 @@
   /* ===== STATE ===== */
   const state = {
     mode: 'norepeat',      // 'random' | 'norepeat'
-    spinMs: DEFAULT_MS,    // 1000 | 3000
     counts: {},            // verse id -> times selected this session
     roundSeen: new Set(),  // verse ids seen in the current round (drives no-repeat)
     round: 1,
@@ -69,7 +66,6 @@
       state.last = byId.has(raw.last) ? raw.last : null;
       state.pending = byId.has(raw.pending) ? raw.pending : null;
       if (raw.mode === 'random' || raw.mode === 'norepeat') state.mode = raw.mode;
-      if (SPEEDS[raw.spinMs]) state.spinMs = raw.spinMs;
     } catch (e) { /* storage unavailable or corrupt — start fresh */ }
   }
 
@@ -99,8 +95,7 @@
         spins: state.spins,
         last: state.last,
         pending: state.pending,
-        mode: state.mode,
-        spinMs: state.spinMs
+        mode: state.mode
       }));
     } catch (e) { /* ignore */ }
   }
@@ -274,9 +269,9 @@
     const wanted = (360 - ((index * SLICE + within) % 360)) % 360;  // angle mod 360 that puts it under the pointer
     const current = ((state.angle % 360) + 360) % 360;
     const delta = (wanted - current + 360) % 360;
-    const [minTurns, maxTurns] = SPEEDS[state.spinMs];
+    const [minTurns, maxTurns] = SPIN_TURNS;
     const turns = minTurns + Math.floor(Math.random() * (maxTurns - minTurns + 1));
-    const duration = state.spinMs;
+    const duration = SPIN_MS;
     const from = state.angle;
     const to = from + turns * 360 + delta;
 
@@ -571,16 +566,6 @@
     render();
   }
 
-  function setSpinMs(ms) {
-    state.spinMs = ms;
-    document.querySelectorAll('.speed-toggle button').forEach((btn) => {
-      const active = Number(btn.dataset.ms) === ms;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-    saveSession();
-  }
-
   /* ===== INIT ===== */
   document.addEventListener('DOMContentLoaded', () => {
     loadSession();
@@ -590,12 +575,9 @@
     buildTracker();
     buildSections();
     setMode(state.mode);
-    setSpinMs(state.spinMs);
 
     document.querySelectorAll('.mode-toggle button')
       .forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
-    document.querySelectorAll('.speed-toggle button')
-      .forEach((btn) => btn.addEventListener('click', () => setSpinMs(Number(btn.dataset.ms))));
     spinBtn.addEventListener('click', spin);
     /* Clicking the wheel does the same thing as the Spin button. The wheel is
        aria-hidden, so keyboard and screen reader users keep using the button. */
