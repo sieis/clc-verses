@@ -135,7 +135,7 @@
 .spin-btn:active:not(:disabled) { transform: scale(0.99); box-shadow: var(--shadow-sm); }
 .spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-.mode-toggle, .speed-toggle, .set-toggle { display: flex; }
+.mode-toggle, .set-toggle { display: flex; }
 .controls .segmented button { flex: 1; text-align: center; padding-inline: .25rem; white-space: normal; }
 .mode-toggle { margin-bottom: -.8rem; }
 .set-toggle button:disabled { opacity: 0.4; cursor: not-allowed; }
